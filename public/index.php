@@ -42,8 +42,20 @@ $action = $_GET['action'] ?? 'index';
 $controllers = [
     'member' => 'MemberController',
     'class' => 'ClassController',
-    'payment' => 'PaymentController'
+    'payment' => 'PaymentController',
+    'service' => 'ServiceController',
+    'locker' => 'LockerController',
+    'routine' => 'RoutineController',
+    'diet' => 'DietController',
+    'access' => 'AccessController',
+    'product' => 'ProductController'
 ];
+
+// SERVIDOR: Solo estas acciones pueden invocarse desde el CLIENTE
+$allowedActions = ['index', 'create', 'store', 'edit', 'update', 'delete'];
+if (!in_array($action, $allowedActions, true)) {
+    die('Acción no permitida');
+}
 
 // SERVIDOR: Valida que el controlador existe
 if (!isset($controllers[$controllerName])) {
@@ -73,7 +85,7 @@ try {
     // - Redirigir al CLIENTE a otra página
     $controller->$action();
     
-} catch (Exception $e) {
+} catch (Throwable $e) {
     // SERVIDOR: Maneja errores y envía respuesta al CLIENTE
     die('Error del servidor: ' . $e->getMessage());
 }

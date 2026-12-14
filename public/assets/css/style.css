@@ -63,7 +63,8 @@ body {
 
 .nav {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
 .nav-link {
@@ -225,6 +226,31 @@ body {
 .badge-warning {
     background-color: #fef3c7;
     color: #92400e;
+}
+
+/* Estados de los módulos genéricos (servicios, casilleros, accesos, productos) */
+.badge-active,
+.badge-available,
+.badge-entry {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.badge-inactive,
+.badge-exit {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.badge-occupied,
+.badge-maintenance {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Formulario de una sola acción dentro de una celda de tabla (eliminar por POST) */
+.inline-form {
+    display: inline;
 }
 
 /* Formularios - CLIENTE captura datos y los envía al SERVIDOR */
