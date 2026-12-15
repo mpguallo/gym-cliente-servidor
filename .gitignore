@@ -1,6 +1,9 @@
 # Archivos de configuración con datos sensibles
 #config/database.php
 
+# Credenciales locales (copiar .env.example a .env)
+.env
+
 # Composer
 /vendor/
 composer.lock

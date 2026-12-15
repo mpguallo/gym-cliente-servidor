@@ -13,11 +13,35 @@ class Database {
     
     // Configuración de conexión - SERVIDOR
     // Nota: En macOS con Homebrew, PostgreSQL usa el usuario actual como superusuario
-    private const DB_HOST = 'localhost';
-    private const DB_NAME = 'gimnasio_db';
-    private const DB_USER = 'xavicrip';  // Usuario actual (cambiar si es necesario)
-    private const DB_PASS = '';           // Sin contraseña para usuario local
-    private const DB_PORT = '5432';
+    // Se leen de variables de entorno (DB_HOST, DB_NAME, DB_USER, DB_PASS, DB_PORT);
+    // si no existen se usan estos valores por defecto. Así no se guardan
+    // contraseñas en el repositorio.
+    // Orden de prioridad: variable de entorno > archivo .env (raíz del proyecto) > valor por defecto.
+    private static $envFile = null;
+
+    private static function env($key, $default) {
+        $value = getenv($key);
+        if ($value !== false && $value !== '') {
+            return $value;
+        }
+
+        if (self::$envFile === null) {
+            self::$envFile = [];
+            $path = dirname(__DIR__) . '/.env';
+            if (is_readable($path)) {
+                foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+                    $line = trim($line);
+                    if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+                        continue;
+                    }
+                    list($name, $val) = explode('=', $line, 2);
+                    self::$envFile[trim($name)] = trim($val, " \t\"'");
+                }
+            }
+        }
+
+        return (isset(self::$envFile[$key]) && self::$envFile[$key] !== '') ? self::$envFile[$key] : $default;
+    }
     
     /**
      * Constructor privado para implementar patrón Singleton
@@ -25,14 +49,18 @@ class Database {
      */
     private function __construct() {
         try {
-            $dsn = "pgsql:host=" . self::DB_HOST . ";port=" . self::DB_PORT . ";dbname=" . self::DB_NAME;
-            $this->connection = new PDO($dsn, self::DB_USER, self::DB_PASS, [
+            $dsn = "pgsql:host=" . self::env('DB_HOST', 'localhost')
+                 . ";port=" . self::env('DB_PORT', '5432')
+                 . ";dbname=" . self::env('DB_NAME', 'gimnasio_db');
+            $this->connection = new PDO($dsn, self::env('DB_USER', 'postgres'), self::env('DB_PASS', ''), [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false
             ]);
         } catch (PDOException $e) {
-            die("Error de conexión al servidor de base de datos: " . $e->getMessage());
+            // No se muestran host/usuario al CLIENTE; el detalle queda en el log del servidor
+            error_log('Error de conexión a la base de datos: ' . $e->getMessage());
+            die('Error de conexión al servidor de base de datos. Revise la configuración (DB_USER, DB_PASS, DB_NAME).');
         }
     }
     
