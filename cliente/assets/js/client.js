@@ -256,6 +256,41 @@
         if (avatarEl) { avatarEl.textContent = user.name.slice(0, 2).toUpperCase(); }
     }
 
+    // Modo demostración: la barra de nodos y el registro de comunicación son evidencia para
+    // mostrar la arquitectura, no parte de la interfaz de uso. Se activan con ?demo=1 en la URL
+    // (y se desactivan con ?demo=0); la elección se recuerda en este navegador.
+    var DEMO_KEY = 'fitlife_demo';
+    var demoParam = new URLSearchParams(window.location.search).get('demo');
+    try {
+        if (demoParam === '1') { localStorage.setItem(DEMO_KEY, '1'); }
+        if (demoParam === '0') { localStorage.removeItem(DEMO_KEY); }
+        document.body.classList.toggle('demo-mode', localStorage.getItem(DEMO_KEY) === '1');
+    } catch (e) {
+        document.body.classList.toggle('demo-mode', demoParam === '1');
+    }
+
+    // En modo demostración el registro de comunicación se muestra solo si se pide
+    var toggleComm = document.getElementById('toggle-comm');
+    function setCommVisible(on) {
+        document.body.classList.toggle('show-comm', on);
+        if (toggleComm) {
+            toggleComm.setAttribute('aria-expanded', on ? 'true' : 'false');
+            toggleComm.textContent = on ? 'Ocultar tráfico entre nodos' : 'Ver tráfico entre nodos';
+        }
+        try { localStorage.setItem('fitlife_show_comm', on ? '1' : '0'); } catch (e) {}
+    }
+    var savedComm = false;
+    try { savedComm = localStorage.getItem('fitlife_show_comm') === '1'; } catch (e) {}
+    setCommVisible(savedComm);
+    if (toggleComm) {
+        toggleComm.addEventListener('click', function () {
+            setCommVisible(!document.body.classList.contains('show-comm'));
+            if (document.body.classList.contains('show-comm')) {
+                document.getElementById('comm-log').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+    }
+
     /** Muestra si el servidor responde. */
     function setState(ok, text) {
         stateEl.textContent = text;

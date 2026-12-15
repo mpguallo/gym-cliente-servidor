@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife · Nodo 1 (Cliente)</title>
     <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
-    <link rel="stylesheet" href="/assets/css/style.css?v=9">
+    <link rel="stylesheet" href="/assets/css/style.css?v=11">
 </head>
 <body class="is-guest">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -17,6 +17,7 @@
         <span class="node-arrow" aria-hidden="true">⇄</span>
         <span class="node-badge server">Nodo 2 · Servidor</span>
         <span class="node-origin" id="server-origin"></span>
+        <button type="button" class="node-toggle" id="toggle-comm" aria-expanded="false" aria-controls="comm-log">Ver tráfico entre nodos</button>
         <span id="node-state" class="node-state" role="status">Sin conexión aún</span>
     </div>
 
@@ -70,7 +71,7 @@
                     <div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span>Cargando desde el servidor...</div>
                 </div>
 
-                <section class="comm-log" aria-label="Registro de comunicación">
+                <section class="comm-log" id="comm-log" aria-label="Registro de comunicación">
                     <div class="comm-log-head">
                         <h3>Registro de comunicación entre nodos</h3>
                         <span class="count-pill">HTTP · CORS</span>
@@ -105,6 +106,6 @@
     </nav>
 
     <script src="/config.js"></script>
-    <script src="/assets/js/client.js?v=9"></script>
+    <script src="/assets/js/client.js?v=11"></script>
 </body>
 </html>

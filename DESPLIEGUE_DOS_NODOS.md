@@ -33,6 +33,8 @@ php -S localhost:8000 -t public     # NODO 2 - SERVIDOR
 php -S localhost:8081 -t cliente    # NODO 1 - CLIENTE (solo archivos estáticos)
 ```
 
+> **Modo demostración:** la barra de nodos y el registro de comunicación no se ven en el uso normal. Para mostrarlos como evidencia abre `http://localhost:8081/?demo=1` (para quitarlos, `?demo=0`). Con el modo activo aparece el botón «Ver tráfico entre nodos».
+
 ### Qué mostrar como evidencia
 
 1. **Dos ventanas de terminal** (una por nodo). En la del Nodo 2 aparece cada petición `GET`/`POST`/`OPTIONS` que llega desde el cliente; en la del Nodo 1 solo se piden archivos estáticos (`index.html`, `client.js`, `style.css`).

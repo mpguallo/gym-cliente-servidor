@@ -3623,3 +3623,8 @@ h3 {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* El atributo hidden debe ganar siempre (varios componentes definen su propio display) */
+[hidden] {
+    display: none !important;
+}
