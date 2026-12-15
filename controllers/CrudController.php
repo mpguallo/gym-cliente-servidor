@@ -124,6 +124,12 @@ abstract class CrudController {
                 continue;
             }
 
+            // Texto con bytes que no son UTF-8 válido: se rechaza antes de llegar a la base de datos
+            if (!preg_match('//u', $value)) {
+                $errors[$name] = "$label contiene caracteres no válidos";
+                continue;
+            }
+
             switch ($field['type']) {
                 case 'number':
                     if (!is_numeric($value)) {
@@ -169,7 +175,7 @@ abstract class CrudController {
 
                 default: // text, textarea
                     $max = $field['maxlength'] ?? ($field['type'] === 'text' ? 100 : 2000);
-                    if (mb_strlen($value) > $max) {
+                    if ($this->textLength($value) > $max) {
                         $errors[$name] = "$label no puede superar $max caracteres";
                     }
             }
@@ -217,6 +223,13 @@ abstract class CrudController {
         $url .= $success ? '&success=' . $success : '&error=' . $error;
         header('Location: ' . $url);
         exit;
+    }
+
+    /**
+     * Cantidad de caracteres (UTF-8) sin depender de la extensión mbstring.
+     */
+    protected function textLength($text) {
+        return (int) preg_match_all('/./us', (string) $text);
     }
 
     protected function requirePost() {

@@ -364,3 +364,26 @@ INSERT INTO products (name, category, price, stock, description, status) VALUES
     ('Short de Entrenamiento', 'apparel', 18.00, 28, 'Short ligero con bolsillos', 'active'),
     ('Pre-entreno 300g', 'supplement', 32.00, 0, 'Sin stock por el momento', 'inactive')
 ON CONFLICT (name) DO NOTHING;
+
+-- ============================================================
+-- Módulo Instructores
+-- ============================================================
+CREATE TABLE IF NOT EXISTS instructors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    specialization VARCHAR(100),
+    hire_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO instructors (name, email, phone, specialization, hire_date, status) VALUES
+    ('Ana Martínez', 'ana.martinez@gimnasio.com', '0987654331', 'Yoga', '2023-01-15', 'active'),
+    ('Pedro Rodríguez', 'pedro.rodriguez@gimnasio.com', '0987654332', 'CrossFit y Boxeo', '2023-02-20', 'active'),
+    ('Laura Sánchez', 'laura.sanchez@gimnasio.com', '0987654333', 'Pilates y Funcional', '2023-03-10', 'active'),
+    ('Carolina Paz', 'carolina.paz@gimnasio.com', '0987654334', 'Zumba', '2024-01-08', 'active'),
+    ('Marco Ruiz', 'marco.ruiz@gimnasio.com', '0987654335', 'Spinning', '2024-03-18', 'active'),
+    ('Esteban Cruz', 'esteban.cruz@gimnasio.com', '0987654336', 'Musculación', '2022-09-05', 'inactive')
+ON CONFLICT (email) DO NOTHING;

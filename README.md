@@ -192,6 +192,7 @@ Todos siguen el mismo flujo cliente-servidor y permiten listar, crear, editar y 
 
 | Módulo | Ruta | Qué gestiona |
 |---|---|---|
+| Instructores | `?controller=instructor` | Instructores: contacto, especialidad, fecha de contratación y estado |
 | Servicios | `?controller=service` | Servicios del gimnasio: precio, duración y estado |
 | Casilleros | `?controller=locker` | Número único, ubicación, estado y miembro asignado |
 | Rutinas de ejercicios | `?controller=routine` | Ejercicios por rutina: día, series, repeticiones, descanso; por miembro o plantilla |

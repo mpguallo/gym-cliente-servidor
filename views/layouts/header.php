@@ -14,6 +14,7 @@
             <nav class="nav">
                 <a href="/index.php?controller=member&action=index" class="nav-link">Miembros</a>
                 <a href="/index.php?controller=class&action=index" class="nav-link">Clases</a>
+                <a href="/index.php?controller=instructor&action=index" class="nav-link">Instructores</a>
                 <a href="/index.php?controller=payment&action=index" class="nav-link">Pagos</a>
                 <a href="/index.php?controller=service&action=index" class="nav-link">Servicios</a>
                 <a href="/index.php?controller=locker&action=index" class="nav-link">Casilleros</a>

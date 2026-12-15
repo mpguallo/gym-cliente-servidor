@@ -59,12 +59,12 @@ class InstructorController {
      */
     public function edit() {
         $id = $_GET['id'] ?? null;
-        
-        if (!$id) {
+
+        if (!$id || !ctype_digit((string) $id)) {
             header('Location: /index.php?controller=instructor&action=index&error=not_found');
             exit;
         }
-        
+
         // SERVIDOR: Obtiene datos del instructor
         $instructor = $this->instructorModel->getById($id);
         
@@ -82,12 +82,12 @@ class InstructorController {
      */
     public function update() {
         $id = $_POST['id'] ?? null;
-        
-        if (!$id) {
+
+        if (!$id || !ctype_digit((string) $id) || !$this->instructorModel->getById($id)) {
             header('Location: /index.php?controller=instructor&action=index&error=not_found');
             exit;
         }
-        
+
         // SERVIDOR: Valida datos del CLIENTE
         $errors = $this->validate($_POST, $id);
         
@@ -106,12 +106,18 @@ class InstructorController {
     }
     
     /**
-     * Maneja la petición GET del CLIENTE para eliminar un instructor
+     * Maneja la petición POST del CLIENTE para eliminar un instructor
+     * (por POST y no por un enlace GET, para evitar borrados accidentales o forzados)
      */
     public function delete() {
-        $id = $_GET['id'] ?? null;
-        
-        if ($id) {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            http_response_code(405);
+            die('Método no permitido');
+        }
+
+        $id = $_POST['id'] ?? null;
+
+        if ($id && ctype_digit((string) $id)) {
             // SERVIDOR: Elimina de la base de datos
             $this->instructorModel->delete($id);
             header('Location: /index.php?controller=instructor&action=index&success=deleted');
@@ -119,6 +125,13 @@ class InstructorController {
             header('Location: /index.php?controller=instructor&action=index&error=delete_failed');
         }
         exit;
+    }
+    
+    /**
+     * Cantidad de caracteres (UTF-8) sin depender de la extensión mbstring.
+     */
+    private function textLength($text) {
+        return (int) preg_match_all('/./us', (string) $text);
     }
     
     /**
@@ -133,8 +146,10 @@ class InstructorController {
         
         if (empty($data['name'])) {
             $errors['name'] = 'El nombre es requerido';
+        } elseif ($this->textLength($data['name']) > 100) {
+            $errors['name'] = 'El nombre no puede superar 100 caracteres';
         }
-        
+
         if (empty($data['email'])) {
             $errors['email'] = 'El email es requerido';
         } elseif (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
@@ -143,10 +158,28 @@ class InstructorController {
             $errors['email'] = 'El email ya está registrado';
         }
         
+        if (!empty($data['phone']) && !preg_match('/^[0-9+\-\s()]{7,20}$/', $data['phone'])) {
+            $errors['phone'] = 'El teléfono no es válido (7 a 20 dígitos)';
+        }
+
+        if (!empty($data['specialization']) && $this->textLength($data['specialization']) > 100) {
+            $errors['specialization'] = 'La especialidad no puede superar 100 caracteres';
+        }
+
         if (empty($data['hire_date'])) {
             $errors['hire_date'] = 'La fecha de contratación es requerida';
+        } else {
+            $date = DateTime::createFromFormat('Y-m-d', $data['hire_date']);
+            if (!$date || $date->format('Y-m-d') !== $data['hire_date']) {
+                $errors['hire_date'] = 'La fecha de contratación no es válida';
+            }
         }
-        
+
+        // El estado solo llega en la edición; debe ser uno de los valores permitidos
+        if (isset($data['status']) && !in_array($data['status'], ['active', 'inactive'], true)) {
+            $errors['status'] = 'El estado no es válido';
+        }
+
         return $errors;
     }
 }
