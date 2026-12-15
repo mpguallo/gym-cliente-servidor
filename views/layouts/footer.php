@@ -27,7 +27,7 @@
     </nav>
     <?php endif; ?>
 
-    <script src="/assets/js/main.js?v=8"></script>
+    <script src="/assets/js/main.js?v=9"></script>
 </body>
 </html>
 <?php endif; ?>

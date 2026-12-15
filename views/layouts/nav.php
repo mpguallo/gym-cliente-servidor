@@ -10,6 +10,9 @@ $menu = [
     'Actividad' => [['class', 'Clases', 'i-classes'], ['routine', 'Rutinas', 'i-routines'], ['diet', 'Dieta', 'i-diet'], ['access', 'Accesos', 'i-access']],
     'Negocio' => [['payment', 'Pagos', 'i-payments'], ['service', 'Servicios', 'i-services'], ['product', 'Productos', 'i-products'], ['locker', 'Casilleros', 'i-lockers']],
 ];
+if (Auth::role() === 'admin') {
+    $menu['Administración'] = [['user', 'Usuarios', 'i-shield']];
+}
 ?>
 <nav class="nav" id="nav" aria-label="Secciones">
 <?php foreach ($menu as $group => $items): ?>

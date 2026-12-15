@@ -12,7 +12,7 @@ $userInitials = $authUser ? strtoupper(function_exists('mb_substr') ? mb_substr(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife · Panel de Gimnasio</title>
     <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
-    <link rel="stylesheet" href="/assets/css/style.css?v=8">
+    <link rel="stylesheet" href="/assets/css/style.css?v=9">
 </head>
 <body class="<?php echo $guest ? 'is-guest' : ''; ?>">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -68,7 +68,9 @@ $userInitials = $authUser ? strtoupper(function_exists('mb_substr') ? mb_substr(
                 <?php
                 $messages = [
                     'not_found' => 'Registro no encontrado',
-                    'delete_failed' => 'Error al eliminar el registro'
+                    'delete_failed' => 'Error al eliminar el registro',
+                    'self_delete' => 'No puedes eliminar tu propia cuenta',
+                    'last_admin' => 'Debe quedar al menos un administrador activo'
                 ];
                 echo $messages[$_GET['error']] ?? 'Ha ocurrido un error';
                 ?>

@@ -48,6 +48,7 @@ Capturas de referencia en [`evidencia/`](evidencia/).
 - `02`/`04`: Nodo 2 detenido; el cliente lo detecta y avisa.
 - `05`: inicio de sesión (el servidor valida las credenciales).
 - `06`: sesión de recepcionista, en solo lectura sobre Instructores (el servidor responde 403 a lo no permitido).
+- `07`/`08`: módulo Usuarios (solo administrador): lista de cuentas y formulario con la descripción de permisos del rol.
 
 ### Archivos de esta arquitectura
 

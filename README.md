@@ -222,6 +222,8 @@ Cuentas de demostración (cámbialas fuera de clase; las contraseñas se guardan
 | Administrador | `admin@gimnasio.com` | `Admin123!` |
 | Recepcionista | `recepcion@gimnasio.com` | `Recepcion123!` |
 
+**Módulo Usuarios (solo administrador, `?controller=user`):** crear, editar, desactivar y eliminar cuentas y elegir su rol. Reglas que aplica el SERVIDOR: contraseña de 8 a 72 caracteres con letras y números (se guarda como hash y nunca se muestra), correo único, nadie puede eliminarse ni quitarse el rol de administrador a sí mismo, siempre queda al menos un administrador activo, y un cambio de rol o una cuenta desactivada rige de inmediato en las sesiones abiertas.
+
 Cómo encaja con los dos nodos: el Nodo 1 (cliente) está en otro origen, así que no usa cookies. El Nodo 2 entrega un identificador de sesión en la cabecera `X-Session-Token`; el cliente lo guarda en `sessionStorage` y lo reenvía en cada petición (CORS lo permite solo para `CLIENT_ORIGIN`). Sin token válido el servidor redirige al login (302) y una acción no permitida responde **403**. Al abrir el servidor directamente (sin cliente) se usa una cookie de sesión `HttpOnly` y `SameSite=Lax`. Tras 5 intentos fallidos seguidos se bloquea el login 30 segundos. Si ya tienes la base creada, vuelve a ejecutar `database/schema.sql` para agregar la tabla `users`.
 
 ### Dashboard y diseño

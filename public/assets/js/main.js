@@ -98,6 +98,19 @@
         sync();
     }
 
+    /** Muestra la descripción del rol elegido en el formulario de usuarios. */
+    function initRoleDescriptions(root) {
+        var sel = root.querySelector('[data-role-select]');
+        if (!sel) { return; }
+        var sync = function () {
+            root.querySelectorAll('[data-role-desc]').forEach(function (el) {
+                el.hidden = el.getAttribute('data-role-desc') !== sel.value;
+            });
+        };
+        sel.addEventListener('change', sync);
+        sync();
+    }
+
     function initMembersEnhancements(root) {
         // Switcher Tarjetas / Tabla
         var switchBtns = root.querySelectorAll('[data-view-switch]');
@@ -340,6 +353,7 @@
         });
         initMembersEnhancements(document);
         initReceiptPreview(document);
+        initRoleDescriptions(document);
 
         // 6. Autocompletar monto según membresía
         var membershipTypeSelect = document.getElementById('membership_type_id');

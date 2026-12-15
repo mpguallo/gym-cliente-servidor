@@ -79,6 +79,7 @@ $action = $_GET['action'] ?? 'index';
 // SERVIDOR: Mapea nombres de controladores a clases
 $controllers = [
     'auth' => 'AuthController',
+    'user' => 'UserController',
     'dashboard' => 'DashboardController',
     'member' => 'MemberController',
     'class' => 'ClassController',

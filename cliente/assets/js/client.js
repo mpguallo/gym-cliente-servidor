@@ -130,6 +130,19 @@
         sync();
     }
 
+    /** Muestra la descripción del rol elegido en el formulario de usuarios. */
+    function initRoleDescriptions(root) {
+        var sel = root.querySelector('[data-role-select]');
+        if (!sel) { return; }
+        var sync = function () {
+            root.querySelectorAll('[data-role-desc]').forEach(function (el) {
+                el.hidden = el.getAttribute('data-role-desc') !== sel.value;
+            });
+        };
+        sel.addEventListener('change', sync);
+        sync();
+    }
+
     function initMembersEnhancements(root) {
         var switchBtns = root.querySelectorAll('[data-view-switch]');
         var panels = root.querySelectorAll('[data-view-panel]');
@@ -230,6 +243,10 @@
     /** Muestra el usuario en el menú, o la pantalla de acceso si no hay sesión. */
     function applyUser(user) {
         document.body.classList.toggle('is-guest', !user);
+        // El menú de administración solo se muestra al administrador (el servidor igual lo exige)
+        document.querySelectorAll('[data-admin-only]').forEach(function (el) {
+            el.hidden = !(user && user.role === 'admin');
+        });
         if (!user) { return; }
         var nameEl = document.getElementById('user-name');
         var roleEl = document.getElementById('user-role');
@@ -462,6 +479,7 @@
         });
         initMembersEnhancements(content);
         initReceiptPreview(content);
+        initRoleDescriptions(content);
 
         // Autocompletar monto según membresía en formulario de pagos
         var membershipSelect = content.querySelector('#membership_type_id');

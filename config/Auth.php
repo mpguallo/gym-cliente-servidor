@@ -46,6 +46,22 @@ class Auth {
         }
         session_start();
 
+        // Cada petición se revalida contra la base: si la cuenta se desactivó o eliminó, o cambió
+        // de rol, el cambio rige de inmediato (no se confía en lo guardado al iniciar sesión).
+        if (isset($_SESSION['user'])) {
+            $fresh = (new User())->findById($_SESSION['user']['id']);
+            if (!$fresh || $fresh['status'] !== 'active') {
+                $_SESSION = [];
+            } else {
+                $_SESSION['user'] = [
+                    'id' => (int) $fresh['id'],
+                    'name' => $fresh['name'],
+                    'email' => $fresh['email'],
+                    'role' => $fresh['role'],
+                ];
+            }
+        }
+
         if ($partial) {
             header('X-Session-Token: ' . session_id());
             $u = self::user();
@@ -85,7 +101,7 @@ class Auth {
     public static function attempt($email, $password) {
         $user = (new User())->findByEmail($email);
         // Hash falso para que el tiempo de respuesta no revele si el correo existe
-        $hash = $user ? $user['password_hash'] : '\$2y\$10\$D3Wp7xzjuKuTCG9Lmq1aLu82YFwb62JuwPkOhmztYfA6bZjULYPvu';
+        $hash = $user ? $user['password_hash'] : '$2y$10$D3Wp7xzjuKuTCG9Lmq1aLu82YFwb62JuwPkOhmztYfA6bZjULYPvu';
         $ok = password_verify($password, $hash);
         if (!$user || !$ok || $user['status'] !== 'active') {
             return null;
