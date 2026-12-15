@@ -43,6 +43,131 @@
 
     var clockTimer = null;
 
+    /** Filtra las filas y tarjetas por texto y por estado (solo en el navegador). */
+    function applyTableFilters(root) {
+        var table = root.querySelector('[data-searchable-table]');
+        var cards = root.querySelectorAll('[data-member-item]');
+        if (!table && !cards.length) { return; }
+        var input = root.querySelector('[data-table-search]');
+        var term = input ? input.value.trim().toLowerCase() : '';
+        var active = root.querySelector('[data-status-filter].is-active');
+        var status = active ? active.getAttribute('data-status-filter') : 'all';
+        var shown = 0;
+
+        if (table) {
+            table.querySelectorAll('tbody tr').forEach(function (tr) {
+                if (tr.classList.contains('no-results') || tr.querySelector('.text-center')) { return; }
+                var okText = tr.textContent.toLowerCase().indexOf(term) !== -1;
+                var okStatus = status === 'all' || tr.getAttribute('data-status') === status;
+                tr.style.display = (okText && okStatus) ? '' : 'none';
+                if (okText && okStatus) { shown++; }
+            });
+            var empty = table.querySelector('.no-results');
+            if (empty) { empty.hidden = shown !== 0; }
+        }
+
+        if (cards.length) {
+            var shownCards = 0;
+            cards.forEach(function (card) {
+                var blob = (card.getAttribute('data-search') || card.textContent).toLowerCase();
+                var okText = blob.indexOf(term) !== -1;
+                var okStatus = status === 'all' || card.getAttribute('data-status') === status;
+                card.style.display = (okText && okStatus) ? '' : 'none';
+                if (okText && okStatus) { shownCards++; }
+            });
+            var cardsEmpty = root.querySelector('[data-cards-empty]');
+            if (cardsEmpty) { cardsEmpty.hidden = shownCards !== 0; }
+            shown = shownCards;
+        }
+
+        var countEl = root.querySelector('[data-visible-count]');
+        if (countEl) { countEl.textContent = String(shown); }
+    }
+
+    function initMembersEnhancements(root) {
+        var switchBtns = root.querySelectorAll('[data-view-switch]');
+        var panels = root.querySelectorAll('[data-view-panel]');
+        if (switchBtns.length && panels.length) {
+            var setView = function (mode) {
+                if (mode !== 'table' && mode !== 'cards') { mode = 'cards'; }
+                try { localStorage.setItem('fitlife_members_view', mode); } catch (e) {}
+                switchBtns.forEach(function (b) {
+                    var on = b.getAttribute('data-view-switch') === mode;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                panels.forEach(function (p) {
+                    p.hidden = p.getAttribute('data-view-panel') !== mode;
+                });
+            };
+            var savedView = 'cards';
+            try { savedView = localStorage.getItem('fitlife_members_view') || 'cards'; } catch (e) {}
+            setView(savedView);
+            switchBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    setView(btn.getAttribute('data-view-switch'));
+                });
+            });
+        }
+
+        var passWrap = root.querySelector('[data-member-pass-form]');
+        if (passWrap) {
+            var nameIn = passWrap.querySelector('#name');
+            var emailIn = passWrap.querySelector('#email');
+            var phoneIn = passWrap.querySelector('#phone');
+            var dateIn = passWrap.querySelector('#registration_date') || passWrap.querySelector('#hire_date');
+            var specIn = passWrap.querySelector('#specialization');
+            var pSpec = passWrap.querySelector('[data-pass-spec]');
+            var monthsEs = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+            var fmtDate = function (v) {
+                var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+                return m ? parseInt(m[3], 10) + ' ' + monthsEs[parseInt(m[2], 10) - 1] + ' ' + m[1] : '—';
+            };
+            var statusIn = passWrap.querySelector('#status');
+            var pAvatar = passWrap.querySelector('[data-pass-avatar]');
+            var pName = passWrap.querySelector('[data-pass-name]');
+            var pEmail = passWrap.querySelector('[data-pass-email]');
+            var pPhone = passWrap.querySelector('[data-pass-phone]');
+            var pDate = passWrap.querySelector('[data-pass-date]');
+            var pBadge = passWrap.querySelector('[data-pass-badge]');
+            var statusMap = {
+                active: ['Activo', 'badge-success'],
+                inactive: ['Inactivo', 'badge-inactive'],
+                suspended: ['Suspendido', 'badge-suspended']
+            };
+
+            var syncPass = function () {
+                var n = nameIn ? nameIn.value.trim() : '';
+                if (pName) { pName.textContent = n || pName.getAttribute('data-default') || 'Nuevo Socio'; }
+                if (pAvatar) {
+                    var parts = n ? n.split(/\s+/) : [];
+                    var ini = parts.slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
+                    pAvatar.textContent = ini || pAvatar.getAttribute('data-default') || 'NM';
+                }
+                if (pEmail && emailIn) { pEmail.textContent = emailIn.value.trim() || pEmail.getAttribute('data-default') || 'socio@email.com'; }
+                if (pPhone && phoneIn) { pPhone.textContent = phoneIn.value.trim() || '—'; }
+                if (pDate && dateIn) { pDate.textContent = fmtDate(dateIn.value); }
+                if (pSpec && specIn) {
+                    var sv = specIn.value.trim();
+                    pSpec.textContent = sv || pSpec.getAttribute('data-pass-spec-empty') || '';
+                    pSpec.classList.toggle('is-empty', !sv);
+                }
+                if (pBadge && statusIn) {
+                    var meta = statusMap[statusIn.value] || statusMap.active;
+                    pBadge.textContent = meta[0];
+                    pBadge.className = 'badge ' + meta[1];
+                }
+            };
+            [nameIn, emailIn, phoneIn, dateIn, statusIn, specIn].forEach(function (el) {
+                if (el) {
+                    el.addEventListener('input', syncPass);
+                    el.addEventListener('change', syncPass);
+                }
+            });
+            syncPass();
+        }
+    }
+
     /** Muestra si el servidor responde. */
     function setState(ok, text) {
         stateEl.textContent = text;
@@ -241,19 +366,22 @@
             });
         }
 
-        // Filtrado instantáneo de tablas en el cliente
+        // Filtrado instantáneo de tablas en el cliente (búsqueda + filtro por estado)
         var searchInput = content.querySelector('[data-table-search]');
-        var table = content.querySelector('[data-searchable-table]');
-        if (searchInput && table) {
-            searchInput.addEventListener('input', function () {
-                var term = searchInput.value.trim().toLowerCase();
-                table.querySelectorAll('tbody tr').forEach(function (tr) {
-                    if (tr.querySelector('.text-center')) { return; }
-                    var text = tr.textContent.toLowerCase();
-                    tr.style.display = text.indexOf(term) !== -1 ? '' : 'none';
-                });
-            });
+        if (searchInput) {
+            searchInput.addEventListener('input', function () { applyTableFilters(content); });
         }
+        content.querySelectorAll('[data-status-filter]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                content.querySelectorAll('[data-status-filter]').forEach(function (b) {
+                    var on = b === btn;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                applyTableFilters(content);
+            });
+        });
+        initMembersEnhancements(content);
 
         // Autocompletar monto según membresía en formulario de pagos
         var membershipSelect = content.querySelector('#membership_type_id');
