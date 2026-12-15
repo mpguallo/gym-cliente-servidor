@@ -206,6 +206,12 @@ Todos siguen el mismo flujo cliente-servidor y permiten listar, crear, editar y 
 | Accesos | `?controller=access` | Entradas y salidas de miembros, con método y fecha/hora |
 | Productos | `?controller=product` | Productos del gimnasio: categoría, precio, stock y estado |
 
+### Pantalla de inicio "Hoy" y diseño
+
+La pantalla de inicio (`?controller=dashboard`) resume el día para recepción: personas dentro ahora, entradas de hoy, miembros activos, cobrado en el mes, un plano de casilleros (cada cuadro lleva al casillero), últimos accesos y pagos, y productos con poco stock. La consulta la hace el SERVIDOR (`models/Dashboard.php`); el cliente solo muestra el HTML recibido.
+
+La interfaz usa un menú lateral agrupado y un único sistema de estilos (`public/assets/css/style.css`, copiado en `cliente/assets/css/` con los estilos extra del Nodo 1). Tipografías Big Shoulders e Instrument Sans (licencia OFL, incluidas en `assets/fonts/`).
+
 Cada módulo nuevo es un modelo con la definición de sus campos y un controlador de pocas líneas; la validación (requeridos, rangos, fechas, valores únicos y claves foráneas) la hace el SERVIDOR.
 
 ## 🔄 Flujo de Comunicación Cliente-Servidor

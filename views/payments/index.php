@@ -11,7 +11,7 @@ require_once __DIR__ . '/../layouts/header.php';
 <h2>Gestión de Pagos</h2>
 
 <div class="actions">
-    <a href="/index.php?controller=payment&action=create" class="btn btn-primary">➕ Registrar Pago</a>
+    <a href="/index.php?controller=payment&action=create" class="btn btn-primary">Registrar Pago</a>
 </div>
 
 <table class="table">

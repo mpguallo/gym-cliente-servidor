@@ -9,3 +9,5 @@ vendor
 *.ps1
 *.sh
 !docker/cliente/40-config.sh
+.claude
+.taste-skill

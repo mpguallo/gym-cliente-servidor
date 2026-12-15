@@ -79,7 +79,7 @@
             var html = await res.text();
             var servedBy = res.headers.get('X-Served-By') || '(sin cabecera)';
             addLog(method, res.url.replace(SERVER_URL, ''), res.status, Math.round(performance.now() - started), servedBy);
-            setState(res.ok, res.ok ? 'Conectado · ' + servedBy : 'El servidor respondió HTTP ' + res.status);
+            setState(res.ok, res.ok ? 'Conectado: ' + servedBy : 'El servidor respondió HTTP ' + res.status);
             return { html: html, finalQuery: new URL(res.url).search.slice(1) };
         } catch (err) {
             addLog(method, '/index.php?' + query, 'ERROR', Math.round(performance.now() - started), 'sin respuesta');
@@ -124,7 +124,7 @@
     }
 
     // Menú principal
-    document.getElementById('nav').addEventListener('click', function (e) {
+    document.querySelector('.sidebar').addEventListener('click', function (e) {
         var link = e.target.closest('a[data-controller]');
         if (!link) { return; }
         e.preventDefault();
@@ -154,5 +154,5 @@
 
     // Pantalla inicial (o la que indique el hash al recargar)
     var initial = window.location.hash.slice(1);
-    go(queryOf('/index.php?' + initial) ? initial : 'controller=member&action=index');
+    go(queryOf('/index.php?' + initial) ? initial : 'controller=dashboard&action=index');
 })();

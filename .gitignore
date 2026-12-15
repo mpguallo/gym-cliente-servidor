@@ -40,3 +40,8 @@ Thumbs.db
 *.tmp
 *.temp
 
+
+# Herramientas de diseño del agente (skills): no forman parte de la entrega
+.claude/
+.taste-skill/
+skills-lock.json

@@ -14,7 +14,7 @@ $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo'];
 <h2>Gestión de Instructores</h2>
 
 <div class="actions">
-    <a href="/index.php?controller=instructor&action=create" class="btn btn-primary">➕ Nuevo Instructor</a>
+    <a href="/index.php?controller=instructor&action=create" class="btn btn-primary">Nuevo Instructor</a>
 </div>
 
 <table class="table">
@@ -45,7 +45,7 @@ $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo'];
                     <td><?php echo htmlspecialchars($instructor['specialization'] ?? '-'); ?></td>
                     <td><?php echo htmlspecialchars($instructor['hire_date']); ?></td>
                     <td>
-                        <span class="badge badge-<?php echo $instructor['status'] === 'active' ? 'success' : 'warning'; ?>">
+                        <span class="badge badge-<?php echo $instructor['status'] === 'active' ? 'success' : 'inactive'; ?>">
                             <?php echo htmlspecialchars($statusLabels[$instructor['status']] ?? $instructor['status']); ?>
                         </span>
                     </td>

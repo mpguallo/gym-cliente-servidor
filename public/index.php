@@ -70,11 +70,12 @@ spl_autoload_register(function ($class) {
 });
 
 // SERVIDOR: Obtiene parámetros de la petición HTTP del CLIENTE
-$controllerName = $_GET['controller'] ?? 'member';
+$controllerName = $_GET['controller'] ?? 'dashboard';
 $action = $_GET['action'] ?? 'index';
 
 // SERVIDOR: Mapea nombres de controladores a clases
 $controllers = [
+    'dashboard' => 'DashboardController',
     'member' => 'MemberController',
     'class' => 'ClassController',
     'payment' => 'PaymentController',

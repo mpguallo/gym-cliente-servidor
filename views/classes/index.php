@@ -11,7 +11,7 @@ require_once __DIR__ . '/../layouts/header.php';
 <h2>Gestión de Clases</h2>
 
 <div class="actions">
-    <a href="/index.php?controller=class&action=create" class="btn btn-primary">➕ Nueva Clase</a>
+    <a href="/index.php?controller=class&action=create" class="btn btn-primary">Nueva Clase</a>
 </div>
 
 <table class="table">

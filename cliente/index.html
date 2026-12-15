@@ -3,68 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gimnasio MVC - NODO 1 (Cliente)</title>
+    <title>Gimnasio - Nodo 1 (Cliente)</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <!-- NODO 1 - CLIENTE: página estática. No ejecuta PHP ni accede a la base de datos;
          todo el contenido lo pide por HTTP al NODO 2 (SERVIDOR). -->
     <div class="node-bar">
-        <div class="container">
-            <span class="node-badge client">NODO 1 · CLIENTE</span>
-            <span id="client-origin"></span>
-            <span class="node-arrow">⇄ HTTP ⇄</span>
-            <span class="node-badge server">NODO 2 · SERVIDOR</span>
-            <span id="server-origin"></span>
-            <span id="node-state" class="node-state">Sin conexión aún</span>
-        </div>
+        <span class="node-badge client">Nodo 1 · Cliente</span>
+        <span class="node-origin" id="client-origin"></span>
+        <span class="node-arrow" aria-hidden="true">⇄</span>
+        <span class="node-badge server">Nodo 2 · Servidor</span>
+        <span class="node-origin" id="server-origin"></span>
+        <span id="node-state" class="node-state" role="status">Sin conexión aún</span>
     </div>
 
-    <header class="header">
-        <div class="container">
-            <h1 class="logo">🏋️ Gimnasio MVC</h1>
-            <nav class="nav" id="nav">
-                <a href="#" class="nav-link" data-controller="member">Miembros</a>
-                <a href="#" class="nav-link" data-controller="class">Clases</a>
-                <a href="#" class="nav-link" data-controller="instructor">Instructores</a>
-                <a href="#" class="nav-link" data-controller="payment">Pagos</a>
-                <a href="#" class="nav-link" data-controller="service">Servicios</a>
-                <a href="#" class="nav-link" data-controller="locker">Casilleros</a>
-                <a href="#" class="nav-link" data-controller="routine">Rutinas</a>
-                <a href="#" class="nav-link" data-controller="diet">Dieta</a>
-                <a href="#" class="nav-link" data-controller="access">Accesos</a>
-                <a href="#" class="nav-link" data-controller="product">Productos</a>
+    <div class="shell">
+        <aside class="sidebar">
+            <a class="brand" href="#" data-controller="dashboard">
+                <img src="/assets/img/logo.svg" alt="" width="44" height="44">
+                <span><span class="brand-name">Gimnasio</span><span class="brand-sub">Panel de recepción</span></span>
+            </a>
+            <nav class="nav" id="nav" aria-label="Secciones">
+                <p class="nav-group">Resumen</p>
+                <a href="#" class="nav-link" data-controller="dashboard"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-today"/></svg>Hoy</a>
+                <p class="nav-group">Personas</p>
+                <a href="#" class="nav-link" data-controller="member"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-members"/></svg>Miembros</a>
+                <a href="#" class="nav-link" data-controller="instructor"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-instructors"/></svg>Instructores</a>
+                <p class="nav-group">Actividad</p>
+                <a href="#" class="nav-link" data-controller="class"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-classes"/></svg>Clases</a>
+                <a href="#" class="nav-link" data-controller="routine"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-routines"/></svg>Rutinas</a>
+                <a href="#" class="nav-link" data-controller="diet"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-diet"/></svg>Dieta</a>
+                <a href="#" class="nav-link" data-controller="access"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-access"/></svg>Accesos</a>
+                <p class="nav-group">Negocio</p>
+                <a href="#" class="nav-link" data-controller="payment"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-payments"/></svg>Pagos</a>
+                <a href="#" class="nav-link" data-controller="service"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-services"/></svg>Servicios</a>
+                <a href="#" class="nav-link" data-controller="product"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-products"/></svg>Productos</a>
+                <a href="#" class="nav-link" data-controller="locker"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-lockers"/></svg>Casilleros</a>
             </nav>
-        </div>
-    </header>
+        </aside>
 
-    <main class="main container">
-        <div id="content"><p>Cargando desde el servidor...</p></div>
+        <main class="main" id="contenido">
+            <div class="main-inner">
+                <div id="content" aria-live="polite"><p>Cargando desde el servidor...</p></div>
 
-        <section class="comm-log">
-            <h3>📡 Registro de comunicación Cliente → Servidor</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Hora</th>
-                        <th>Método</th>
-                        <th>Petición enviada al servidor</th>
-                        <th>HTTP</th>
-                        <th>Tiempo</th>
-                        <th>Respondió</th>
-                    </tr>
-                </thead>
-                <tbody id="comm-log-body"></tbody>
-            </table>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <div class="container">
-            <p>Sistema de Gestión de Gimnasio - Arquitectura Cliente-Servidor</p>
-            <p><small>CLIENTE: Nodo 1 (HTML/CSS/JS) | SERVIDOR: Nodo 2 (PHP + PostgreSQL)</small></p>
-        </div>
-    </footer>
+                <section class="comm-log" aria-label="Registro de comunicación">
+                    <h3>Registro de comunicación entre nodos</h3>
+                    <p class="comm-note">Cada pantalla es una petición HTTP del Nodo 1 al Nodo 2. Aquí se ve quién respondió.</p>
+                    <div class="comm-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Método</th>
+                                    <th>Petición enviada al servidor</th>
+                                    <th>HTTP</th>
+                                    <th>Tiempo</th>
+                                    <th>Respondió</th>
+                                </tr>
+                            </thead>
+                            <tbody id="comm-log-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
 
     <script src="/config.js"></script>
     <script src="/assets/js/client.js"></script>

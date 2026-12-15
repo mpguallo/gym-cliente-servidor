@@ -45,7 +45,7 @@ $display = function (array $field, array $row) {
 <h2>Gestión de <?php echo htmlspecialchars($module['title']); ?></h2>
 
 <div class="actions">
-    <a href="/index.php?controller=<?php echo $route; ?>&action=create" class="btn btn-primary">➕ Nuevo: <?php echo htmlspecialchars($module['singular']); ?></a>
+    <a href="/index.php?controller=<?php echo $route; ?>&action=create" class="btn btn-primary">Nuevo: <?php echo htmlspecialchars($module['singular']); ?></a>
 </div>
 
 <table class="table">
