@@ -32,7 +32,7 @@ $allowedOrigins = array_map('trim', explode(',', Database::env(
 )));
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
-header('X-Served-By: NODO 2 - SERVIDOR (' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ')');
+header('X-Served-By: NODO 2 - SERVIDOR (' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ') @' . gethostname());
 header('Access-Control-Expose-Headers: X-Served-By');
 header('Vary: Origin');
 

@@ -55,6 +55,7 @@ ClienteServidor/
 │   └── assets/ (css, js/client.js)
 ├── evidencia/                 # Capturas de la ejecución de los 2 nodos
 ├── iniciar-nodos.ps1 / .sh    # Levantan los 2 nodos en una sola máquina
+├── docker-compose.yml, docker/ # Los 2 nodos + base de datos como contenedores
 ├── public/                    # NODO 2 (servidor): punto de entrada público
 │   ├── index.php             # Router principal
 │   └── assets/ (css, js)
@@ -287,6 +288,14 @@ El proyecto puede desplegarse en dos nodos separados para demostrar claramente l
 ```
 
 Abre **http://localhost:8081** (Nodo 1). El cliente pide cada pantalla por HTTP al Nodo 2 (`http://localhost:8000`) y muestra un *registro de comunicación* con cada petición y qué nodo respondió. Si apagas el Nodo 2, el cliente lo detecta y lo informa. Pasos para la evidencia de ejecución y capturas de referencia en `DESPLIEGUE_DOS_NODOS.md` y `evidencia/`.
+
+### Los 2 nodos con Docker
+
+```bash
+docker compose up -d --build    # Nodo 1 (cliente) :8081, Nodo 2 (servidor) :8082 y PostgreSQL
+```
+
+Abre **http://localhost:8081**. Cada nodo es un contenedor con su propia IP (`172.28.77.10` cliente, `.20` servidor, `.30` base de datos); no hace falta instalar PHP ni PostgreSQL. Detalles y cómo mostrarlo como evidencia en `DESPLIEGUE_DOS_NODOS.md`.
 
 Consulta `DESPLIEGUE_DOS_NODOS.md` para instrucciones completas, incluido el despliegue en dos máquinas reales con `deploy-cliente.sh` y `deploy-servidor.sh`.
 

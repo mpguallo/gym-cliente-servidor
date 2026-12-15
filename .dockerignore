@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.example
+evidencia
+node_modules
+vendor
+*.md
+*.ps1
+*.sh
+!docker/cliente/40-config.sh

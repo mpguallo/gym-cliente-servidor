@@ -1,0 +1,87 @@
+# Arquitectura Cliente-Servidor con 3 contenedores en una red propia:
+#
+#   navegador --> NODO 1 (cliente, nginx :8081) --HTTP--> NODO 2 (servidor, php-apache :8082) --> db (postgres)
+#
+# Levantar:  docker compose up -d --build
+# Abrir:     http://localhost:8081      (Nodo 1 - cliente)
+# Detener:   docker compose down        (añade -v para borrar también los datos)
+#
+# Los puertos se pueden cambiar con GYM_CLIENT_PORT / GYM_SERVER_PORT, y la clave de la
+# base de datos con GYM_DB_PASSWORD (no usan el .env de la app para no mezclar credenciales).
+
+name: gym-cliente-servidor
+
+services:
+  # ---------------- NODO 1: CLIENTE (solo archivos estáticos, sin PHP) ----------------
+  cliente:
+    build:
+      context: .
+      dockerfile: docker/cliente/Dockerfile
+    container_name: gym-nodo1-cliente
+    hostname: nodo1-cliente
+    environment:
+      # Dirección del servidor tal como la ve el NAVEGADOR (puerto publicado en tu PC)
+      SERVER_URL: http://localhost:${GYM_SERVER_PORT:-8082}
+    ports:
+      - "${GYM_CLIENT_PORT:-8081}:80"
+    depends_on:
+      - servidor
+    networks:
+      gym-net:
+        ipv4_address: 172.28.77.10
+
+  # ---------------- NODO 2: SERVIDOR (PHP + Apache) ----------------
+  servidor:
+    build:
+      context: .
+      dockerfile: docker/servidor/Dockerfile
+    container_name: gym-nodo2-servidor
+    hostname: nodo2-servidor
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: gimnasio_db
+      DB_USER: postgres
+      DB_PASS: ${GYM_DB_PASSWORD:-gimnasio_dev}
+      # Origen del cliente autorizado por CORS (el del navegador)
+      CLIENT_ORIGIN: http://localhost:${GYM_CLIENT_PORT:-8081},http://127.0.0.1:${GYM_CLIENT_PORT:-8081}
+    ports:
+      - "${GYM_SERVER_PORT:-8082}:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      gym-net:
+        ipv4_address: 172.28.77.20
+
+  # ---------------- Base de datos (solo accesible desde el servidor) ----------------
+  db:
+    image: postgres:16
+    container_name: gym-db
+    hostname: db
+    environment:
+      POSTGRES_DB: gimnasio_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${GYM_DB_PASSWORD:-gimnasio_dev}
+    volumes:
+      - gym-db-data:/var/lib/postgresql/data
+      # Se ejecuta solo la primera vez, cuando el volumen está vacío
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gimnasio_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      gym-net:
+        ipv4_address: 172.28.77.30
+
+networks:
+  gym-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.77.0/24
+
+volumes:
+  gym-db-data:

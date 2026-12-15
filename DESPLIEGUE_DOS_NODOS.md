@@ -54,6 +54,46 @@ Capturas de referencia en [`evidencia/`](evidencia/).
 
 ---
 
+## 🐳 Los 2 nodos como contenedores (Docker)
+
+La misma arquitectura, pero cada nodo es un **contenedor aislado** con su propia IP en una red de Docker. No hace falta instalar PHP ni PostgreSQL: solo Docker.
+
+```
+ navegador ──► NODO 1 · cliente (nginx)  ──HTTP──►  NODO 2 · servidor (PHP + Apache)  ──►  db (PostgreSQL)
+               172.28.77.10  :8081                   172.28.77.20  :8082                    172.28.77.30
+```
+
+| Contenedor | Rol | Imagen | Puerto en tu PC |
+|---|---|---|---|
+| `gym-nodo1-cliente` | **Nodo 1 - Cliente**: sirve `cliente/` (HTML/CSS/JS). Sin PHP. | `nginx:alpine` | `8081` |
+| `gym-nodo2-servidor` | **Nodo 2 - Servidor**: aplicación PHP (MVC), CORS para el cliente | `php:8.3-apache` + `pdo_pgsql` | `8082` |
+| `gym-db` | Base de datos; solo la alcanza el servidor (no se publica). Carga `database/schema.sql` al crearse | `postgres:16` | — |
+
+```bash
+docker compose up -d --build     # construye y levanta los 3 contenedores
+# abrir http://localhost:8081    (Nodo 1 - cliente)
+docker compose ps                # estado de los contenedores
+docker compose logs -f servidor  # peticiones que llegan al Nodo 2
+docker compose logs -f cliente   # peticiones al Nodo 1 (solo archivos estáticos)
+docker compose down              # detener (añade -v para borrar también los datos)
+```
+
+Cómo mostrar que son nodos distintos:
+
+- `docker compose ps` → tres contenedores, cada uno con su puerto.
+- `docker network inspect gym-cliente-servidor_gym-net` → cada contenedor con su IP (`172.28.77.10`, `.20`, `.30`).
+- `docker compose logs -f servidor` mientras usas el cliente → llegan los `OPTIONS` (preflight), `GET` y `POST`.
+- `docker stop gym-nodo2-servidor` y recargar el cliente → *"No se pudo conectar con el servidor"*. `docker start gym-nodo2-servidor` y vuelve a funcionar.
+- La cabecera `X-Served-By` de cada respuesta (visible en el *Registro de comunicación* del cliente) incluye el nombre del contenedor: `NODO 2 - SERVIDOR (localhost:8082) @nodo2-servidor`.
+
+Puertos y clave de la base de datos se pueden cambiar con variables: `GYM_CLIENT_PORT`, `GYM_SERVER_PORT` y `GYM_DB_PASSWORD` (por defecto `gimnasio_dev`, solo para desarrollo). Si el puerto 8081 u 8082 está ocupado: `GYM_CLIENT_PORT=9081 GYM_SERVER_PORT=9082 docker compose up -d --build`.
+
+> No ejecutes a la vez los contenedores y `iniciar-nodos.ps1`: ambos usan por defecto el puerto 8081.
+
+Archivos: `docker-compose.yml`, `docker/servidor/Dockerfile`, `docker/cliente/Dockerfile`, `docker/cliente/40-config.sh` (escribe `config.js` con la dirección del servidor al iniciar) y `.dockerignore`.
+
+---
+
 ## 📋 Arquitectura Propuesta
 
 ```
