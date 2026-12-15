@@ -1,11 +1,11 @@
 # Sistema de Gestión de Gimnasio - Arquitectura Cliente-Servidor con MVC
 
-[![CI/CD Pipeline](https://github.com/USERNAME/REPO/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/USERNAME/REPO/actions/workflows/ci-cd.yml)
-[![Security Scan](https://github.com/USERNAME/REPO/actions/workflows/security.yml/badge.svg)](https://github.com/USERNAME/REPO/actions/workflows/security.yml)
+[![CI/CD Pipeline](https://github.com/mpguallo/gym-cliente-servidor/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/mpguallo/gym-cliente-servidor/actions/workflows/ci-cd.yml)
+[![Security Scan](https://github.com/mpguallo/gym-cliente-servidor/actions/workflows/security.yml/badge.svg)](https://github.com/mpguallo/gym-cliente-servidor/actions/workflows/security.yml)
 
 ## 📋 Descripción
 
-Aplicación web PHP que demuestra la arquitectura **Cliente-Servidor** utilizando el patrón **MVC** (Modelo-Vista-Controlador). El sistema permite gestionar miembros, clases y pagos de un gimnasio.
+Aplicación web PHP que demuestra la arquitectura **Cliente-Servidor** utilizando el patrón **MVC** (Modelo-Vista-Controlador). El sistema permite gestionar miembros, clases y pagos de un gimnasio, además de servicios, casilleros, rutinas de ejercicios, dieta semanal, accesos y productos.
 
 **Incluye pipeline completo de DevSecOps con GitHub Actions** para garantizar calidad de código, seguridad y despliegue automatizado.
 
@@ -36,29 +36,26 @@ Aplicación web PHP que demuestra la arquitectura **Cliente-Servidor** utilizand
 ```
 ClienteServidor/
 ├── config/
-│   └── database.php          # Configuración de conexión PostgreSQL
+│   └── database.php          # Conexión PostgreSQL (lee DB_* del entorno o de .env)
 ├── models/                    # Modelos - Acceso a datos
-│   ├── Member.php
-│   ├── Class.php
-│   └── Payment.php
+│   ├── Member.php, Class.php, Payment.php, Instructor.php
+│   ├── CrudModel.php         # Base CRUD reutilizable (PDO + prepared statements)
+│   └── Service.php, Locker.php, Routine.php, DietPlan.php, AccessLog.php, Product.php
 ├── controllers/               # Controladores - Lógica de negocio
-│   ├── MemberController.php
-│   ├── ClassController.php
-│   └── PaymentController.php
+│   ├── MemberController.php, ClassController.php, PaymentController.php, InstructorController.php
+│   ├── CrudController.php    # Base CRUD: validación y flujo HTTP
+│   └── ServiceController.php, LockerController.php, RoutineController.php,
+│       DietController.php, AccessController.php, ProductController.php
 ├── views/                     # Vistas - Interfaz de usuario
-│   ├── members/
-│   ├── classes/
-│   ├── payments/
+│   ├── members/, classes/, payments/
+│   ├── crud/                 # Vistas genéricas (lista y formulario) de los módulos nuevos
 │   └── layouts/
 ├── public/                    # Punto de entrada público
 │   ├── index.php             # Router principal
-│   └── assets/
-│       ├── css/
-│       │   └── style.css
-│       └── js/
-│           └── main.js
+│   └── assets/ (css, js)
 ├── database/
-│   └── schema.sql            # Script de creación de base de datos
+│   └── schema.sql            # Tablas y datos de ejemplo (se puede ejecutar varias veces)
+├── .env.example              # Plantilla de credenciales (copiar a .env)
 ├── GUIA_ESTUDIANTE.md        # Guía paso a paso para estudiantes
 └── README.md                 # Este archivo
 ```
@@ -82,17 +79,26 @@ ClienteServidor/
 cd ClienteServidor
 ```
 
-### 2. Configurar la base de datos
+### 2. Configurar la conexión a la base de datos
 
-Edita `config/database.php` con tus credenciales de PostgreSQL:
+Las credenciales **no se escriben en el código**. Copia la plantilla y edítala con tus datos de PostgreSQL:
 
-```php
-private const DB_HOST = 'localhost';
-private const DB_NAME = 'gimnasio_db';
-private const DB_USER = 'postgres';
-private const DB_PASS = 'tu_contraseña';
-private const DB_PORT = '5432';
+```bash
+# Linux/macOS
+cp .env.example .env
+# Windows (PowerShell)
+Copy-Item .env.example .env
 ```
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=gimnasio_db
+DB_USER=postgres
+DB_PASS=tu_contraseña
+```
+
+El archivo `.env` está en `.gitignore`, por lo que no se sube al repositorio. También puedes usar variables de entorno con los mismos nombres; tienen prioridad sobre `.env`.
 
 ### 3. Crear la base de datos
 
@@ -109,6 +115,10 @@ CREATE DATABASE gimnasio_db;
 # Ejecutar el script SQL
 psql -U postgres -d gimnasio_db -f database/schema.sql
 ```
+
+El script crea las tablas y carga datos de ejemplo; es seguro ejecutarlo más de una vez (no duplica registros).
+
+> **Windows:** si los acentos se ven mal ("PÃ©rez"), crea la base con `CREATE DATABASE gimnasio_db ENCODING 'UTF8' TEMPLATE template0;` y ejecuta el script con `$env:PGCLIENTENCODING = "UTF8"` antes de `psql`.
 
 ### 4. Configurar el servidor web
 
@@ -175,6 +185,21 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 - Registrar nuevo pago
 - Relación con miembros y tipos de membresía
 - Historial de pagos
+
+### Módulos adicionales
+
+Todos siguen el mismo flujo cliente-servidor y permiten listar, crear, editar y eliminar. Se construyen sobre `CrudModel` / `CrudController` y las vistas genéricas de `views/crud/`.
+
+| Módulo | Ruta | Qué gestiona |
+|---|---|---|
+| Servicios | `?controller=service` | Servicios del gimnasio: precio, duración y estado |
+| Casilleros | `?controller=locker` | Número único, ubicación, estado y miembro asignado |
+| Rutinas de ejercicios | `?controller=routine` | Ejercicios por rutina: día, series, repeticiones, descanso; por miembro o plantilla |
+| Dieta semanal | `?controller=diet` | Comidas por miembro, día y tipo de comida, con calorías (sin repetir combinación) |
+| Accesos | `?controller=access` | Entradas y salidas de miembros, con método y fecha/hora |
+| Productos | `?controller=product` | Productos del gimnasio: categoría, precio, stock y estado |
+
+Cada módulo nuevo es un modelo con la definición de sus campos y un controlador de pocas líneas; la validación (requeridos, rangos, fechas, valores únicos y claves foráneas) la hace el SERVIDOR.
 
 ## 🔄 Flujo de Comunicación Cliente-Servidor
 
@@ -256,6 +281,9 @@ Consulta `DESPLIEGUE_DOS_NODOS.md` para instrucciones completas de configuració
 - **Validación en Servidor**: Siempre validar datos en el servidor
 - **Sanitización**: Uso de `htmlspecialchars()` para prevenir XSS
 - **Validación de Email**: Verificación de formato y unicidad
+- **Credenciales fuera del código**: Se leen de `.env` / variables de entorno (el `.env` no se versiona)
+- **Router con lista blanca**: Solo se pueden invocar las acciones `index`, `create`, `store`, `edit`, `update` y `delete`
+- **Eliminar por POST** en los módulos nuevos (no se puede borrar con un enlace GET)
 
 ## 📝 Notas de Desarrollo
 
@@ -289,7 +317,9 @@ Este proyecto es educativo y está diseñado para fines de enseñanza.
 
 ## 👥 Autor
 
-@xavicrip
+Proyecto base: @xavicrip
+
+Módulos adicionales (Servicios, Casilleros, Rutinas, Dieta semanal, Accesos y Productos): @mpguallo
 ---
 
 **Para más información, consulta `GUIA_ESTUDIANTE.md`**
