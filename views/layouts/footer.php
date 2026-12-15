@@ -1,3 +1,4 @@
+<?php if (!(defined('PARTIAL_RESPONSE') && PARTIAL_RESPONSE)): ?>
     </main>
     
     <footer class="footer">
@@ -10,6 +11,7 @@
     <script src="/assets/js/main.js"></script>
 </body>
 </html>
+<?php endif; ?>
 
 
 

@@ -50,7 +50,12 @@ ClienteServidor/
 │   ├── members/, classes/, payments/
 │   ├── crud/                 # Vistas genéricas (lista y formulario) de los módulos nuevos
 │   └── layouts/
-├── public/                    # Punto de entrada público
+├── cliente/                   # NODO 1 (cliente): HTML/CSS/JS estáticos, sin PHP
+│   ├── index.html, config.js
+│   └── assets/ (css, js/client.js)
+├── evidencia/                 # Capturas de la ejecución de los 2 nodos
+├── iniciar-nodos.ps1 / .sh    # Levantan los 2 nodos en una sola máquina
+├── public/                    # NODO 2 (servidor): punto de entrada público
 │   ├── index.php             # Router principal
 │   └── assets/ (css, js)
 ├── database/
@@ -271,10 +276,19 @@ Consulta `DEVSECOPS.md` para más detalles sobre el pipeline CI/CD.
 
 El proyecto puede desplegarse en dos nodos separados para demostrar claramente la arquitectura Cliente-Servidor:
 
-- **NODO 1 (Cliente)**: Servidor web con HTML/CSS/JavaScript
-- **NODO 2 (Servidor)**: PHP-FPM + PostgreSQL con la aplicación
+- **NODO 1 (Cliente)**: carpeta `cliente/`, HTML/CSS/JavaScript estáticos (sin PHP)
+- **NODO 2 (Servidor)**: PHP + PostgreSQL con la aplicación (CORS habilitado para el cliente)
 
-Consulta `DESPLIEGUE_DOS_NODOS.md` para instrucciones completas de configuración y despliegue.
+### Simular los 2 nodos en una sola PC
+
+```powershell
+.\iniciar-nodos.ps1        # Windows: abre una ventana por nodo
+./iniciar-nodos.sh         # Linux / macOS
+```
+
+Abre **http://localhost:8081** (Nodo 1). El cliente pide cada pantalla por HTTP al Nodo 2 (`http://localhost:8000`) y muestra un *registro de comunicación* con cada petición y qué nodo respondió. Si apagas el Nodo 2, el cliente lo detecta y lo informa. Pasos para la evidencia de ejecución y capturas de referencia en `DESPLIEGUE_DOS_NODOS.md` y `evidencia/`.
+
+Consulta `DESPLIEGUE_DOS_NODOS.md` para instrucciones completas, incluido el despliegue en dos máquinas reales con `deploy-cliente.sh` y `deploy-servidor.sh`.
 
 ## 🔒 Seguridad
 

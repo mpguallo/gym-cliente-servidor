@@ -2,6 +2,58 @@
 
 Esta guía explica cómo configurar la aplicación con el **CLIENTE** y el **SERVIDOR** en dos nodos separados, demostrando claramente la arquitectura Cliente-Servidor distribuida.
 
+## ▶️ Simulación de los 2 nodos en una sola PC (evidencia de ejecución)
+
+Para demostrar el estilo Cliente/Servidor sin necesitar dos computadoras, el proyecto levanta **dos servidores independientes**, cada uno en su propio proceso, ventana y puerto:
+
+| Nodo | Rol | Carpeta | URL | Qué ejecuta |
+|---|---|---|---|---|
+| **NODO 1** | CLIENTE | `cliente/` | `http://localhost:8081` | Solo HTML, CSS y JavaScript estáticos. **No ejecuta PHP ni accede a la base de datos.** |
+| **NODO 2** | SERVIDOR | `public/` + `controllers/`, `models/`, `views/` | `http://localhost:8000` | PHP (MVC) + PostgreSQL |
+
+El navegador solo abre el Nodo 1. Cada pantalla, clic y formulario se convierte en una petición HTTP (`fetch`) al Nodo 2, que valida, consulta PostgreSQL y devuelve el HTML del contenido. Como los nodos están en orígenes distintos, el servidor habilita **CORS** únicamente para el origen del cliente (`CLIENT_ORIGIN` en `.env`) y responde la consulta previa `OPTIONS` (preflight).
+
+### Cómo levantarlos
+
+```powershell
+# Windows (PowerShell, desde la carpeta del proyecto): abre una ventana por nodo
+.\iniciar-nodos.ps1
+```
+```bash
+# Linux / macOS
+./iniciar-nodos.sh
+```
+
+Debe estar creada la base de datos (`database/schema.sql`) y el `.env` con las credenciales de PostgreSQL. Si un puerto está ocupado (por ejemplo Docker Desktop usa el 8080), el script lo avisa; puedes elegir otros: `.\iniciar-nodos.ps1 -ServerPort 9000 -ClientPort 9090`.
+
+Manual, en dos terminales distintas:
+
+```bash
+php -S localhost:8000 -t public     # NODO 2 - SERVIDOR
+php -S localhost:8081 -t cliente    # NODO 1 - CLIENTE (solo archivos estáticos)
+```
+
+### Qué mostrar como evidencia
+
+1. **Dos ventanas de terminal** (una por nodo). En la del Nodo 2 aparece cada petición `GET`/`POST`/`OPTIONS` que llega desde el cliente; en la del Nodo 1 solo se piden archivos estáticos (`index.html`, `client.js`, `style.css`).
+2. **El navegador en `http://localhost:8081`**: la barra superior muestra `NODO 1 · CLIENTE ⇄ NODO 2 · SERVIDOR` y `Conectado · NODO 2 - SERVIDOR (localhost:8000)`.
+3. **El "Registro de comunicación Cliente → Servidor"** al pie de la página: cada petición con método, URL, código HTTP, tiempo y la cabecera `X-Served-By` del nodo que respondió.
+4. **Un flujo completo** (por ejemplo Casilleros: crear → editar → eliminar), y un intento duplicado para ver la validación del servidor.
+5. **Apagar el Nodo 2** (cerrar su ventana) y recargar el cliente: aparece *"No se pudo conectar con el servidor"*, lo que demuestra que son procesos independientes.
+6. En las herramientas de desarrollo del navegador (F12 → Red) se ven las peticiones al puerto 8000 con las cabeceras `Access-Control-Allow-Origin` y `X-Served-By`.
+
+Capturas de referencia en [`evidencia/`](evidencia/).
+
+### Archivos de esta arquitectura
+
+- `cliente/index.html`, `cliente/config.js` (dirección del servidor), `cliente/assets/js/client.js`, `cliente/assets/css/style.css`: Nodo 1.
+- `public/index.php`: Nodo 2; además del router, aplica CORS, responde el preflight y marca cada respuesta con `X-Served-By`. Si la petición trae `X-Requested-With: ClienteGimnasio`, devuelve solo el contenido (sin menú ni pie), porque esas partes ya las tiene el cliente.
+- `iniciar-nodos.ps1` / `iniciar-nodos.sh`: levantan ambos nodos. `deploy-cliente.sh` y `deploy-servidor.sh`: despliegue en dos máquinas reales.
+
+> **Nota sobre CORS al desplegar en dos máquinas:** la aplicación PHP ya envía las cabeceras CORS según `CLIENT_ORIGIN` (ej. `CLIENT_ORIGIN=http://192.168.1.10` en el `.env` del servidor). **No** repitas `add_header` / `Header set` de CORS en Nginx o Apache: con cabeceras duplicadas el navegador rechaza la respuesta. Los ejemplos de configuración de más abajo, que traen esas cabeceras, son solo de referencia.
+
+---
+
 ## 📋 Arquitectura Propuesta
 
 ```

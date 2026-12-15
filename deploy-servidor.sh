@@ -64,19 +64,10 @@ if [ -d "database" ]; then
 fi
 
 # Crear archivo .htaccess con CORS
-echo -e "${YELLOW}[3/6] Configurando CORS...${NC}"
+echo -e "${YELLOW}[3/6] Configurando acceso del CLIENTE (CORS)...${NC}"
 cat > /tmp/.htaccess << EOF
-# CORS Headers para permitir peticiones desde el CLIENTE
-<IfModule mod_headers.c>
-    Header set Access-Control-Allow-Origin "http://$CLIENTE_IP"
-    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
-    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
-    
-    # Manejar preflight requests
-    RewriteEngine On
-    RewriteCond %{REQUEST_METHOD} OPTIONS
-    RewriteRule ^(.*)$ $1 [R=200,L]
-</IfModule>
+# Las cabeceras CORS las envía la propia aplicación PHP (public/index.php) según
+# CLIENT_ORIGIN en .env; no se repiten aquí porque duplicarlas hace que el navegador las rechace.
 
 # Rewrite rules
 RewriteEngine On
@@ -92,7 +83,18 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 EOF
 
 sudo cp /tmp/.htaccess "$SERVIDOR_DIR/public/.htaccess"
-echo -e "${GREEN}✅ CORS configurado${NC}"
+
+# CORS: la aplicación lee los orígenes permitidos de CLIENT_ORIGIN en el .env del servidor
+ENV_FILE="$SERVIDOR_DIR/.env"
+sudo touch "$ENV_FILE"
+if sudo grep -q '^CLIENT_ORIGIN=' "$ENV_FILE"; then
+    sudo sed -i.bak "s|^CLIENT_ORIGIN=.*|CLIENT_ORIGIN=http://$CLIENTE_IP|" "$ENV_FILE"
+else
+    echo "CLIENT_ORIGIN=http://$CLIENTE_IP" | sudo tee -a "$ENV_FILE" > /dev/null
+fi
+sudo chmod 600 "$ENV_FILE"
+echo -e "${GREEN}✅ CORS configurado: CLIENT_ORIGIN=http://$CLIENTE_IP${NC}"
+echo -e "${YELLOW}   Recuerda agregar también DB_USER y DB_PASS en $ENV_FILE${NC}"
 
 # Configurar permisos
 echo -e "${YELLOW}[4/6] Configurando permisos...${NC}"
@@ -217,20 +219,8 @@ server {
     root $SERVIDOR_DIR/public;
     index index.php;
     
-    # CORS: Permitir peticiones desde el CLIENTE
-    add_header 'Access-Control-Allow-Origin' 'http://$CLIENTE_IP' always;
-    add_header 'Access-Control-Allow-Methods' 'GET, POST, PUT, DELETE, OPTIONS' always;
-    add_header 'Access-Control-Allow-Headers' 'Content-Type, Authorization' always;
-    
-    # Manejar preflight requests
-    if (\$request_method = 'OPTIONS') {
-        add_header 'Access-Control-Allow-Origin' 'http://$CLIENTE_IP';
-        add_header 'Access-Control-Allow-Methods' 'GET, POST, PUT, DELETE, OPTIONS';
-        add_header 'Access-Control-Allow-Headers' 'Content-Type, Authorization';
-        add_header 'Content-Length' 0;
-        add_header 'Content-Type' 'text/plain';
-        return 204;
-    }
+    # CORS: lo envía la aplicación PHP (CLIENT_ORIGIN en .env), incluida la respuesta
+    # al preflight OPTIONS. No se agregan add_header aquí para no duplicar cabeceras.
     
     # PHP-FPM
     location ~ \.php\$ {
@@ -326,6 +316,6 @@ echo -e ""
 echo -e "3. Verificar que el servidor responde:"
 echo -e "   curl http://localhost/index.php?controller=member&action=index"
 echo -e ""
-echo -e "4. Configurar CORS para permitir peticiones desde: $CLIENTE_IP"
+echo -e "4. CORS ya queda configurado en $SERVIDOR_DIR/.env (CLIENT_ORIGIN=http://$CLIENTE_IP)"
 echo ""
 

@@ -18,6 +18,41 @@
 define('BASE_PATH', dirname(__DIR__));
 define('PUBLIC_PATH', __DIR__);
 
+// ---------------------------------------------------------------------------
+// Modo dos nodos: este archivo es el NODO 2 (SERVIDOR).
+// El NODO 1 (CLIENTE) es una página estática en otro origen (otro host/puerto)
+// que consume este servidor por HTTP. Por eso se habilita CORS solo para los
+// orígenes del cliente listados en CLIENT_ORIGIN (.env), separados por comas.
+// ---------------------------------------------------------------------------
+require_once BASE_PATH . '/config/database.php';
+
+$allowedOrigins = array_map('trim', explode(',', Database::env(
+    'CLIENT_ORIGIN',
+    'http://localhost:8081,http://127.0.0.1:8081,http://localhost:8080,http://127.0.0.1:8080'
+)));
+$requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+header('X-Served-By: NODO 2 - SERVIDOR (' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ')');
+header('Access-Control-Expose-Headers: X-Served-By');
+header('Vary: Origin');
+
+if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
+    header('Access-Control-Allow-Origin: ' . $requestOrigin);
+    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
+    header('Access-Control-Max-Age: 600');
+}
+
+// Preflight: el navegador pregunta si puede enviar la petición real
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    http_response_code(204);
+    exit;
+}
+
+// Petición hecha por el cliente remoto (Nodo 1): se responde solo el contenido,
+// sin el menú ni el pie de página, que ya tiene el cliente.
+define('PARTIAL_RESPONSE', ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'ClienteGimnasio');
+
 // Autocarga de clases
 spl_autoload_register(function ($class) {
     $paths = [

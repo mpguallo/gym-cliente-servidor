@@ -19,7 +19,7 @@ class Database {
     // Orden de prioridad: variable de entorno > archivo .env (raíz del proyecto) > valor por defecto.
     private static $envFile = null;
 
-    private static function env($key, $default) {
+    public static function env($key, $default) {
         $value = getenv($key);
         if ($value !== false && $value !== '') {
             return $value;

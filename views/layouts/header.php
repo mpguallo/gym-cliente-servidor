@@ -1,3 +1,5 @@
+<?php $partial = defined('PARTIAL_RESPONSE') && PARTIAL_RESPONSE; ?>
+<?php if (!$partial): ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -27,6 +29,7 @@
     </header>
     
     <main class="main container">
+<?php endif; ?>
         <!-- Mensajes de éxito/error del SERVIDOR al CLIENTE -->
         <?php if (isset($_GET['success'])): ?>
             <div class="alert alert-success">

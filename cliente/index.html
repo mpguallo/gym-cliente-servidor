@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gimnasio MVC - NODO 1 (Cliente)</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+    <!-- NODO 1 - CLIENTE: página estática. No ejecuta PHP ni accede a la base de datos;
+         todo el contenido lo pide por HTTP al NODO 2 (SERVIDOR). -->
+    <div class="node-bar">
+        <div class="container">
+            <span class="node-badge client">NODO 1 · CLIENTE</span>
+            <span id="client-origin"></span>
+            <span class="node-arrow">⇄ HTTP ⇄</span>
+            <span class="node-badge server">NODO 2 · SERVIDOR</span>
+            <span id="server-origin"></span>
+            <span id="node-state" class="node-state">Sin conexión aún</span>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">🏋️ Gimnasio MVC</h1>
+            <nav class="nav" id="nav">
+                <a href="#" class="nav-link" data-controller="member">Miembros</a>
+                <a href="#" class="nav-link" data-controller="class">Clases</a>
+                <a href="#" class="nav-link" data-controller="instructor">Instructores</a>
+                <a href="#" class="nav-link" data-controller="payment">Pagos</a>
+                <a href="#" class="nav-link" data-controller="service">Servicios</a>
+                <a href="#" class="nav-link" data-controller="locker">Casilleros</a>
+                <a href="#" class="nav-link" data-controller="routine">Rutinas</a>
+                <a href="#" class="nav-link" data-controller="diet">Dieta</a>
+                <a href="#" class="nav-link" data-controller="access">Accesos</a>
+                <a href="#" class="nav-link" data-controller="product">Productos</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main container">
+        <div id="content"><p>Cargando desde el servidor...</p></div>
+
+        <section class="comm-log">
+            <h3>📡 Registro de comunicación Cliente → Servidor</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Método</th>
+                        <th>Petición enviada al servidor</th>
+                        <th>HTTP</th>
+                        <th>Tiempo</th>
+                        <th>Respondió</th>
+                    </tr>
+                </thead>
+                <tbody id="comm-log-body"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Sistema de Gestión de Gimnasio - Arquitectura Cliente-Servidor</p>
+            <p><small>CLIENTE: Nodo 1 (HTML/CSS/JS) | SERVIDOR: Nodo 2 (PHP + PostgreSQL)</small></p>
+        </div>
+    </footer>
+
+    <script src="/config.js"></script>
+    <script src="/assets/js/client.js"></script>
+</body>
+</html>
