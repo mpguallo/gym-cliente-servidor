@@ -11,13 +11,25 @@ require_once __DIR__ . '/../layouts/header.php';
 $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo'];
 ?>
 
-<h2>Gestión de Instructores</h2>
-
-<div class="actions">
-    <a href="/index.php?controller=instructor&action=create" class="btn btn-primary">Nuevo Instructor</a>
+<div class="page-header">
+    <div class="page-header-left">
+        <h2>Instructores <span class="count-pill"><?php echo count($instructors); ?></span></h2>
+        <p class="page-subtitle">Equipo de entrenadores, especialidades y estado</p>
+    </div>
+    <div class="page-toolbar">
+        <label class="search-box">
+            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
+            <input type="search" class="search-input" placeholder="Buscar instructor..." data-table-search aria-label="Filtrar instructores">
+        </label>
+        <a href="/index.php?controller=instructor&action=create" class="btn btn-primary">
+            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
+            Nuevo Instructor
+        </a>
+    </div>
 </div>
 
-<table class="table">
+<div class="table-card"><div class="table-scroll">
+<table class="table" data-searchable-table>
     <thead>
         <tr>
             <th>ID</th>
@@ -63,5 +75,6 @@ $statusLabels = ['active' => 'Activo', 'inactive' => 'Inactivo'];
         <?php endif; ?>
     </tbody>
 </table>
+</div></div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

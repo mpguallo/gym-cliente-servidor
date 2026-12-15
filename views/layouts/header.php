@@ -5,9 +5,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Gestión de Gimnasio</title>
+    <title>FitLife · Panel de Gimnasio</title>
     <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
-    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css?v=3">
 </head>
 <body>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -15,10 +15,26 @@
     <div class="shell">
         <aside class="sidebar">
             <a class="brand" href="/index.php?controller=dashboard&action=index">
-                <img src="/assets/img/logo.svg" alt="" width="44" height="44">
-                <span><span class="brand-name">Gimnasio</span><span class="brand-sub">Panel de recepción</span></span>
+                <img src="/assets/img/logo.svg" alt="" width="36" height="36">
+                <span><span class="brand-name">FitLife</span><span class="brand-sub">Gestión de Gimnasio</span></span>
             </a>
             <?php require __DIR__ . '/nav.php'; ?>
+            <div class="sidebar-footer">
+                <div class="theme-switcher" aria-label="Color de acento">
+                    <span>Tema</span>
+                    <div class="theme-dots">
+                        <button type="button" class="theme-dot is-emerald is-active" data-set-accent="emerald" title="Verde Esmeralda (FitLife)" aria-label="Tema Esmeralda"></button>
+                        <button type="button" class="theme-dot is-lime" data-set-accent="lime" title="Verde Volt Lima" aria-label="Tema Volt Lima"></button>
+                    </div>
+                </div>
+                <div class="reception-chip">
+                    <span class="reception-avatar" aria-hidden="true">FL</span>
+                    <span class="reception-info">
+                        <span class="reception-name">Recepción</span>
+                        <span class="reception-role"><span class="status-dot" aria-hidden="true"></span>Sistema activo</span>
+                    </span>
+                </div>
+            </div>
         </aside>
         <main class="main" id="contenido"><div class="main-inner">
 <?php endif; ?>
@@ -35,7 +51,7 @@
                 ?>
             </div>
         <?php endif; ?>
-        
+
         <?php if (isset($_GET['error'])): ?>
             <div class="alert alert-error">
                 <?php
@@ -47,7 +63,3 @@
                 ?>
             </div>
         <?php endif; ?>
-
-
-
-

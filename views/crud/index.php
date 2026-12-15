@@ -42,13 +42,25 @@ $display = function (array $field, array $row) {
 };
 ?>
 
-<h2>Gestión de <?php echo htmlspecialchars($module['title']); ?></h2>
-
-<div class="actions">
-    <a href="/index.php?controller=<?php echo $route; ?>&action=create" class="btn btn-primary">Nuevo: <?php echo htmlspecialchars($module['singular']); ?></a>
+<div class="page-header">
+    <div class="page-header-left">
+        <h2><?php echo htmlspecialchars($module['title']); ?> <span class="count-pill"><?php echo count($rows); ?></span></h2>
+        <p class="page-subtitle">Administración y control de registros del módulo</p>
+    </div>
+    <div class="page-toolbar">
+        <label class="search-box">
+            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
+            <input type="search" class="search-input" placeholder="Buscar en <?php echo htmlspecialchars(strtolower($module['title'])); ?>..." data-table-search aria-label="Filtrar tabla">
+        </label>
+        <a href="/index.php?controller=<?php echo $route; ?>&action=create" class="btn btn-primary">
+            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
+            Nuevo: <?php echo htmlspecialchars($module['singular']); ?>
+        </a>
+    </div>
 </div>
 
-<table class="table">
+<div class="table-card"><div class="table-scroll">
+<table class="table" data-searchable-table>
     <thead>
         <tr>
             <th>ID</th>
@@ -91,5 +103,6 @@ $display = function (array $field, array $row) {
         <?php endif; ?>
     </tbody>
 </table>
+</div></div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

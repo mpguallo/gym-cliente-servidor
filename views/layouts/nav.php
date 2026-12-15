@@ -5,7 +5,7 @@
  */
 $current = $_GET['controller'] ?? 'dashboard';
 $menu = [
-    'Resumen' => [['dashboard', 'Hoy', 'i-today']],
+    'Resumen' => [['dashboard', 'Dashboard', 'i-today']],
     'Personas' => [['member', 'Miembros', 'i-members'], ['instructor', 'Instructores', 'i-instructors']],
     'Actividad' => [['class', 'Clases', 'i-classes'], ['routine', 'Rutinas', 'i-routines'], ['diet', 'Dieta', 'i-diet'], ['access', 'Accesos', 'i-access']],
     'Negocio' => [['payment', 'Pagos', 'i-payments'], ['service', 'Servicios', 'i-services'], ['product', 'Productos', 'i-products'], ['locker', 'Casilleros', 'i-lockers']],

@@ -9,15 +9,27 @@
 require_once __DIR__ . '/../layouts/header.php';
 ?>
 
-<h2>Gestión de Miembros</h2>
-
-<!-- CLIENTE: Botón que envía petición GET al SERVIDOR -->
-<div class="actions">
-    <a href="/index.php?controller=member&action=create" class="btn btn-primary">Nuevo Miembro</a>
+<div class="page-header">
+    <div class="page-header-left">
+        <h2>Miembros <span class="count-pill"><?php echo count($members); ?></span></h2>
+        <p class="page-subtitle">Control de socios, contacto y estado de membresía</p>
+    </div>
+    <div class="page-toolbar">
+        <label class="search-box">
+            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
+            <input type="search" class="search-input" placeholder="Buscar miembro..." data-table-search aria-label="Filtrar miembros">
+        </label>
+        <!-- CLIENTE: Botón que envía petición GET al SERVIDOR -->
+        <a href="/index.php?controller=member&action=create" class="btn btn-primary">
+            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
+            Nuevo Miembro
+        </a>
+    </div>
 </div>
 
 <!-- CLIENTE: Tabla que muestra datos recibidos del SERVIDOR -->
-<table class="table">
+<div class="table-card"><div class="table-scroll">
+<table class="table" data-searchable-table>
     <thead>
         <tr>
             <th>ID</th>
@@ -59,6 +71,7 @@ require_once __DIR__ . '/../layouts/header.php';
         <?php endif; ?>
     </tbody>
 </table>
+</div></div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>
 

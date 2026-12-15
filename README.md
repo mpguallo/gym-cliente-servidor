@@ -206,11 +206,11 @@ Todos siguen el mismo flujo cliente-servidor y permiten listar, crear, editar y 
 | Accesos | `?controller=access` | Entradas y salidas de miembros, con método y fecha/hora |
 | Productos | `?controller=product` | Productos del gimnasio: categoría, precio, stock y estado |
 
-### Pantalla de inicio "Hoy" y diseño
+### Dashboard y diseño
 
-La pantalla de inicio (`?controller=dashboard`) resume el día para recepción: personas dentro ahora, entradas de hoy, miembros activos, cobrado en el mes, un plano de casilleros (cada cuadro lleva al casillero), últimos accesos y pagos, y productos con poco stock. La consulta la hace el SERVIDOR (`models/Dashboard.php`); el cliente solo muestra el HTML recibido.
+La pantalla de inicio (`?controller=dashboard`) es un panel con datos reales de la base: personas en sala ahora, ingresos del mes, miembros activos, clase destacada, actividad semanal, resumen de casilleros, evolución de ingresos, instructor destacado y últimos accesos. Las consultas las hace el SERVIDOR (`models/Dashboard.php`); el cliente solo muestra el HTML recibido.
 
-La interfaz usa un menú lateral agrupado y un único sistema de estilos (`public/assets/css/style.css`, copiado en `cliente/assets/css/` con los estilos extra del Nodo 1). Tipografías Big Shoulders e Instrument Sans (licencia OFL, incluidas en `assets/fonts/`).
+La interfaz (tema oscuro "FitLife", con selector de color de acento) usa menú lateral agrupado, buscador por tabla y barra inferior en móvil. Los estilos están en `public/assets/css/style.css` (el Nodo 1 usa su copia en `cliente/assets/css/` con los estilos extra del registro de comunicación). Las fotos de `assets/img/` son imágenes de ejemplo para la presentación.
 
 Cada módulo nuevo es un modelo con la definición de sus campos y un controlador de pocas líneas; la validación (requeridos, rangos, fechas, valores únicos y claves foráneas) la hace el SERVIDOR.
 
