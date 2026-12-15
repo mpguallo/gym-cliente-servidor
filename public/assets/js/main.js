@@ -52,6 +52,52 @@
         if (countEl) { countEl.textContent = String(shown); }
     }
 
+    /** Recibo en vivo del formulario de pagos (solo en el navegador). */
+    function initReceiptPreview(root) {
+        var wrap = root.querySelector('[data-receipt-form]');
+        if (!wrap) { return; }
+        var memberSel = wrap.querySelector('#member_id');
+        var typeSel = wrap.querySelector('#membership_type_id');
+        var amountIn = wrap.querySelector('#amount');
+        var dateIn = wrap.querySelector('#payment_date');
+        var methodSel = wrap.querySelector('#payment_method');
+        var out = {
+            amount: wrap.querySelector('[data-rc-amount]'),
+            member: wrap.querySelector('[data-rc-member]'),
+            type: wrap.querySelector('[data-rc-type]'),
+            date: wrap.querySelector('[data-rc-date]'),
+            method: wrap.querySelector('[data-rc-method]')
+        };
+        var monthsEs = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        function money(v) {
+            var n = parseFloat(v);
+            if (isNaN(n)) { n = 0; }
+            var parts = n.toFixed(2).split('.');
+            return '$' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + parts[1];
+        }
+        function pickedText(sel, empty) {
+            var opt = sel && sel.options[sel.selectedIndex];
+            return opt && opt.value ? (opt.getAttribute('data-name') || opt.textContent.trim()) : empty;
+        }
+        function sync() {
+            if (out.amount) { out.amount.textContent = money(amountIn ? amountIn.value : 0); }
+            if (out.member) { out.member.textContent = pickedText(memberSel, 'Sin seleccionar'); }
+            if (out.type) { out.type.textContent = pickedText(typeSel, 'Sin seleccionar'); }
+            if (out.method && methodSel) { out.method.textContent = methodSel.options[methodSel.selectedIndex].textContent.trim(); }
+            if (out.date && dateIn) {
+                var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIn.value || '');
+                out.date.textContent = m ? parseInt(m[3], 10) + ' ' + monthsEs[parseInt(m[2], 10) - 1] + ' ' + m[1] : '—';
+            }
+        }
+        [memberSel, typeSel, amountIn, dateIn, methodSel].forEach(function (el) {
+            if (!el) { return; }
+            el.addEventListener('input', sync);
+            // el autocompletado del monto se aplica justo después del cambio de membresía
+            el.addEventListener('change', function () { sync(); setTimeout(sync, 0); });
+        });
+        sync();
+    }
+
     function initMembersEnhancements(root) {
         // Switcher Tarjetas / Tabla
         var switchBtns = root.querySelectorAll('[data-view-switch]');
@@ -293,6 +339,7 @@
             });
         });
         initMembersEnhancements(document);
+        initReceiptPreview(document);
 
         // 6. Autocompletar monto según membresía
         var membershipTypeSelect = document.getElementById('membership_type_id');

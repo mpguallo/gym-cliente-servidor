@@ -69,10 +69,12 @@ $fmtDate = function ($date) use ($months) {
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
         </label>
 
-        <a href="/index.php?controller=instructor&action=create" class="btn btn-primary">
+        <?php if (Auth::can('instructor', 'create')): ?>
+<a href="/index.php?controller=instructor&action=create" class="btn btn-primary">
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
             Nuevo Instructor
         </a>
+<?php endif; ?>
     </div>
 </div>
 
@@ -155,13 +157,17 @@ $fmtDate = function ($date) use ($months) {
                 <div class="member-card-foot">
                     <span class="member-code">COACH #<?php echo str_pad((string) (int) $instructor['id'], 3, '0', STR_PAD_LEFT); ?></span>
                     <div class="member-card-actions">
-                        <a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $instructor['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+                        <?php if (Auth::can('instructor', 'edit')): ?>
+<a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $instructor['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+<?php endif; ?>
                         <!-- Eliminar usa POST: el SERVIDOR rechaza borrados por GET -->
-                        <form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
+                        <?php if (Auth::can('instructor', 'delete')): ?>
+<form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
                               onsubmit="return confirm('¿Está seguro de eliminar este instructor?')">
                             <input type="hidden" name="id" value="<?php echo (int) $instructor['id']; ?>">
                             <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
                         </form>
+<?php endif; ?>
                     </div>
                 </div>
             </article>
@@ -209,12 +215,16 @@ $fmtDate = function ($date) use ($months) {
                         </span>
                     </td>
                     <td class="actions-cell">
-                        <a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $instructor['id']; ?>" class="btn btn-sm btn-secondary" aria-label="Editar a <?php echo htmlspecialchars($instructor['name']); ?>">Editar</a>
-                        <form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
+                        <?php if (Auth::can('instructor', 'edit')): ?>
+<a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $instructor['id']; ?>" class="btn btn-sm btn-secondary" aria-label="Editar a <?php echo htmlspecialchars($instructor['name']); ?>">Editar</a>
+<?php endif; ?>
+                        <?php if (Auth::can('instructor', 'delete')): ?>
+<form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
                               onsubmit="return confirm('¿Está seguro de eliminar este instructor?')">
                             <input type="hidden" name="id" value="<?php echo (int) $instructor['id']; ?>">
                             <button type="submit" class="btn btn-sm btn-danger" aria-label="Eliminar a <?php echo htmlspecialchars($instructor['name']); ?>">Eliminar</button>
                         </form>
+<?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

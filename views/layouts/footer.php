@@ -2,6 +2,7 @@
         </div></main>
     </div>
 
+    <?php if (!$guest): ?>
     <?php $dockCurrent = $_GET['controller'] ?? 'dashboard'; ?>
     <nav class="mobile-dock" aria-label="Navegación rápida móvil">
         <a href="/index.php?controller=dashboard&action=index" class="<?php echo $dockCurrent === 'dashboard' ? 'is-active' : ''; ?>">
@@ -24,8 +25,9 @@
             <span>Socios</span>
         </a>
     </nav>
+    <?php endif; ?>
 
-    <script src="/assets/js/main.js?v=6"></script>
+    <script src="/assets/js/main.js?v=8"></script>
 </body>
 </html>
 <?php endif; ?>

@@ -387,3 +387,26 @@ INSERT INTO instructors (name, email, phone, specialization, hire_date, status) 
     ('Marco Ruiz', 'marco.ruiz@gimnasio.com', '0987654335', 'Spinning', '2024-03-18', 'active'),
     ('Esteban Cruz', 'esteban.cruz@gimnasio.com', '0987654336', 'Musculación', '2022-09-05', 'inactive')
 ON CONFLICT (email) DO NOTHING;
+
+-- ============================================================
+-- Usuarios y roles (acceso al sistema)
+-- Roles: 'admin' (todo) y 'receptionist' (opera el día a día, sin eliminar ni administrar catálogos).
+-- Las contraseñas se guardan con password_hash (bcrypt), nunca en texto plano.
+-- Usuarios de demostración (cámbielos antes de usar el sistema en serio):
+--   admin@gimnasio.com     / Admin123!
+--   recepcion@gimnasio.com / Recepcion123!
+-- ============================================================
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('admin', 'receptionist')),
+    status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO users (name, email, password_hash, role) VALUES
+    ('Administrador', 'admin@gimnasio.com', '$2y$10$Yt7ZP1SCJC4fUhVpIrTxF.r/kG2pWQ.oZn1VC0LXzfDKHAsmAGr8K', 'admin'),
+    ('Recepción', 'recepcion@gimnasio.com', '$2y$10$eoXANYrjqzHKQYIPleSrf.QBb9tW3oaKMnv.MXqZLBXtewVSk6KwC', 'receptionist')
+ON CONFLICT (email) DO NOTHING;

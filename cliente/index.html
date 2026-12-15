@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife · Nodo 1 (Cliente)</title>
     <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
-    <link rel="stylesheet" href="/assets/css/style.css?v=6">
+    <link rel="stylesheet" href="/assets/css/style.css?v=8">
 </head>
-<body>
+<body class="is-guest">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <!-- NODO 1 - CLIENTE: página estática. No ejecuta PHP ni accede a la base de datos;
          todo el contenido lo pide por HTTP al NODO 2 (SERVIDOR). -->
@@ -52,12 +52,13 @@
                     </div>
                 </div>
                 <div class="reception-chip">
-                    <span class="reception-avatar" aria-hidden="true">FL</span>
+                    <span class="reception-avatar" id="user-avatar" aria-hidden="true">FL</span>
                     <span class="reception-info">
-                        <span class="reception-name">Recepción</span>
-                        <span class="reception-role"><span class="status-dot" aria-hidden="true"></span>Sistema activo</span>
+                        <span class="reception-name" id="user-name">Sin sesión</span>
+                        <span class="reception-role"><span class="status-dot" aria-hidden="true"></span><span id="user-role">Invitado</span></span>
                     </span>
                 </div>
+                <button type="button" class="logout-btn" id="logout-btn">Cerrar sesión</button>
             </div>
         </aside>
 
@@ -102,6 +103,6 @@
     </nav>
 
     <script src="/config.js"></script>
-    <script src="/assets/js/client.js?v=6"></script>
+    <script src="/assets/js/client.js?v=8"></script>
 </body>
 </html>

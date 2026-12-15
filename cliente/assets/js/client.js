@@ -84,6 +84,52 @@
         if (countEl) { countEl.textContent = String(shown); }
     }
 
+    /** Recibo en vivo del formulario de pagos (solo en el navegador). */
+    function initReceiptPreview(root) {
+        var wrap = root.querySelector('[data-receipt-form]');
+        if (!wrap) { return; }
+        var memberSel = wrap.querySelector('#member_id');
+        var typeSel = wrap.querySelector('#membership_type_id');
+        var amountIn = wrap.querySelector('#amount');
+        var dateIn = wrap.querySelector('#payment_date');
+        var methodSel = wrap.querySelector('#payment_method');
+        var out = {
+            amount: wrap.querySelector('[data-rc-amount]'),
+            member: wrap.querySelector('[data-rc-member]'),
+            type: wrap.querySelector('[data-rc-type]'),
+            date: wrap.querySelector('[data-rc-date]'),
+            method: wrap.querySelector('[data-rc-method]')
+        };
+        var monthsEs = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        function money(v) {
+            var n = parseFloat(v);
+            if (isNaN(n)) { n = 0; }
+            var parts = n.toFixed(2).split('.');
+            return '$' + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + parts[1];
+        }
+        function pickedText(sel, empty) {
+            var opt = sel && sel.options[sel.selectedIndex];
+            return opt && opt.value ? (opt.getAttribute('data-name') || opt.textContent.trim()) : empty;
+        }
+        function sync() {
+            if (out.amount) { out.amount.textContent = money(amountIn ? amountIn.value : 0); }
+            if (out.member) { out.member.textContent = pickedText(memberSel, 'Sin seleccionar'); }
+            if (out.type) { out.type.textContent = pickedText(typeSel, 'Sin seleccionar'); }
+            if (out.method && methodSel) { out.method.textContent = methodSel.options[methodSel.selectedIndex].textContent.trim(); }
+            if (out.date && dateIn) {
+                var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateIn.value || '');
+                out.date.textContent = m ? parseInt(m[3], 10) + ' ' + monthsEs[parseInt(m[2], 10) - 1] + ' ' + m[1] : '—';
+            }
+        }
+        [memberSel, typeSel, amountIn, dateIn, methodSel].forEach(function (el) {
+            if (!el) { return; }
+            el.addEventListener('input', sync);
+            // el autocompletado del monto se aplica justo después del cambio de membresía
+            el.addEventListener('change', function () { sync(); setTimeout(sync, 0); });
+        });
+        sync();
+    }
+
     function initMembersEnhancements(root) {
         var switchBtns = root.querySelectorAll('[data-view-switch]');
         var panels = root.querySelectorAll('[data-view-panel]');
@@ -168,6 +214,31 @@
         }
     }
 
+    // Sesión: el SERVIDOR entrega un token en la cabecera X-Session-Token y el cliente lo reenvía
+    // en cada petición (sessionStorage: se borra al cerrar la pestaña). No se usan cookies porque
+    // el servidor está en otro origen. Los permisos los decide siempre el SERVIDOR.
+    var TOKEN_KEY = 'gym_session_token';
+    function getToken() {
+        try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setToken(t) {
+        try { if (t) { sessionStorage.setItem(TOKEN_KEY, t); } } catch (e) {}
+    }
+
+    var ROLE_LABELS = { admin: 'Administrador', receptionist: 'Recepcionista' };
+
+    /** Muestra el usuario en el menú, o la pantalla de acceso si no hay sesión. */
+    function applyUser(user) {
+        document.body.classList.toggle('is-guest', !user);
+        if (!user) { return; }
+        var nameEl = document.getElementById('user-name');
+        var roleEl = document.getElementById('user-role');
+        var avatarEl = document.getElementById('user-avatar');
+        if (nameEl) { nameEl.textContent = user.name; }
+        if (roleEl) { roleEl.textContent = ROLE_LABELS[user.role] || user.role; }
+        if (avatarEl) { avatarEl.textContent = user.name.slice(0, 2).toUpperCase(); }
+    }
+
     /** Muestra si el servidor responde. */
     function setState(ok, text) {
         stateEl.textContent = text;
@@ -222,21 +293,28 @@
             init.headers['Content-Type'] = 'application/x-www-form-urlencoded';
         }
 
+        var token = getToken();
+        if (token) { init.headers['X-Session-Token'] = token; }
+
         var started = performance.now();
         try {
             var res = await fetch(url, init);
             var html = await res.text();
             var servedBy = res.headers.get('X-Served-By') || '(sin cabecera)';
+            setToken(res.headers.get('X-Session-Token'));
+            var userName = res.headers.get('X-User-Name');
+            var user = userName ? { name: decodeURIComponent(userName), role: res.headers.get('X-User-Role') || '' } : null;
             addLog(method, res.url.replace(SERVER_URL, ''), res.status, Math.round(performance.now() - started), servedBy);
-            setState(res.ok, res.ok ? 'Conectado: ' + servedBy : 'El servidor respondió HTTP ' + res.status);
-            return { html: html, finalQuery: new URL(res.url).search.slice(1) };
+            setState(res.status < 500, res.status < 500 ? 'Conectado: ' + servedBy : 'El servidor respondió HTTP ' + res.status);
+            return { html: html, finalQuery: new URL(res.url).search.slice(1), user: user };
         } catch (err) {
             addLog(method, '/index.php?' + query, 'ERROR', Math.round(performance.now() - started), 'sin respuesta');
             setState(false, 'No se puede conectar con el NODO 2');
             return {
                 html: '<div class="alert alert-error">No se pudo conectar con el servidor (' +
                       SERVER_URL.replace(/[<>&"]/g, '') + '). ¿Está encendido el Nodo 2?</div>',
-                finalQuery: query
+                finalQuery: query,
+                user: undefined
             };
         }
     }
@@ -245,6 +323,7 @@
     function render(result) {
         content.innerHTML = result.html;
         window.scrollTo(0, 0);
+        if (result.user !== undefined) { applyUser(result.user); }
 
         var controller = new URLSearchParams(result.finalQuery).get('controller');
         document.querySelectorAll('#nav .nav-link').forEach(function (link) {
@@ -382,6 +461,7 @@
             });
         });
         initMembersEnhancements(content);
+        initReceiptPreview(content);
 
         // Autocompletar monto según membresía en formulario de pagos
         var membershipSelect = content.querySelector('#membership_type_id');
@@ -432,6 +512,14 @@
         e.preventDefault();
         go(query);
     });
+
+    // Cerrar sesión (POST al servidor, que destruye la sesión)
+    var logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function () {
+            go('controller=auth&action=logout', 'POST', new URLSearchParams());
+        });
+    }
 
     // Formularios del contenido: se envían al servidor con fetch (POST)
     content.addEventListener('submit', function (e) {

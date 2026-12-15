@@ -44,6 +44,11 @@ php -S localhost:8081 -t cliente    # NODO 1 - CLIENTE (solo archivos estáticos
 
 Capturas de referencia en [`evidencia/`](evidencia/).
 
+- `01`/`03`: Nodo 1 (cliente) mostrando datos que respondió el Nodo 2, con el registro de comunicación.
+- `02`/`04`: Nodo 2 detenido; el cliente lo detecta y avisa.
+- `05`: inicio de sesión (el servidor valida las credenciales).
+- `06`: sesión de recepcionista, en solo lectura sobre Instructores (el servidor responde 403 a lo no permitido).
+
 ### Archivos de esta arquitectura
 
 - `cliente/index.html`, `cliente/config.js` (dirección del servidor), `cliente/assets/js/client.js`, `cliente/assets/css/style.css`: Nodo 1.

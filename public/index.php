@@ -33,13 +33,13 @@ $allowedOrigins = array_map('trim', explode(',', Database::env(
 $requestOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
 header('X-Served-By: NODO 2 - SERVIDOR (' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ') @' . gethostname());
-header('Access-Control-Expose-Headers: X-Served-By');
+header('Access-Control-Expose-Headers: X-Served-By, X-Session-Token, X-User-Name, X-User-Role');
 header('Vary: Origin');
 
 if ($requestOrigin !== '' && in_array($requestOrigin, $allowedOrigins, true)) {
     header('Access-Control-Allow-Origin: ' . $requestOrigin);
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
+    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With, X-Session-Token');
     header('Access-Control-Max-Age: 600');
 }
 
@@ -69,12 +69,16 @@ spl_autoload_register(function ($class) {
     }
 });
 
+// SERVIDOR: Inicia la sesión del usuario (en modo dos nodos reutiliza el token del Nodo 1)
+Auth::boot(PARTIAL_RESPONSE);
+
 // SERVIDOR: Obtiene parámetros de la petición HTTP del CLIENTE
 $controllerName = $_GET['controller'] ?? 'dashboard';
 $action = $_GET['action'] ?? 'index';
 
 // SERVIDOR: Mapea nombres de controladores a clases
 $controllers = [
+    'auth' => 'AuthController',
     'dashboard' => 'DashboardController',
     'member' => 'MemberController',
     'class' => 'ClassController',
@@ -89,7 +93,7 @@ $controllers = [
 ];
 
 // SERVIDOR: Solo estas acciones pueden invocarse desde el CLIENTE
-$allowedActions = ['index', 'create', 'store', 'edit', 'update', 'delete'];
+$allowedActions = ['index', 'create', 'store', 'edit', 'update', 'delete', 'login', 'logout'];
 if (!in_array($action, $allowedActions, true)) {
     die('Acción no permitida');
 }
@@ -100,6 +104,19 @@ if (!isset($controllers[$controllerName])) {
 }
 
 $controllerClass = $controllers[$controllerName];
+
+// SERVIDOR: Control de acceso. Todo exige sesión salvo el login; luego se valida el rol.
+if ($controllerName !== 'auth') {
+    if (!Auth::check()) {
+        header('Location: /index.php?controller=auth&action=login');
+        exit;
+    }
+    if (!Auth::can($controllerName, $action)) {
+        http_response_code(403);
+        require BASE_PATH . '/views/auth/forbidden.php';
+        exit;
+    }
+}
 
 // SERVIDOR: Valida que la clase del controlador existe
 if (!class_exists($controllerClass)) {

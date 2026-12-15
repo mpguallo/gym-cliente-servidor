@@ -52,10 +52,12 @@ $initials = function ($name) {
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
         </label>
 
-        <a href="/index.php?controller=member&action=create" class="btn btn-primary">
+        <?php if (Auth::can('member', 'create')): ?>
+<a href="/index.php?controller=member&action=create" class="btn btn-primary">
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
             Nuevo Miembro
         </a>
+<?php endif; ?>
     </div>
 </div>
 
@@ -148,10 +150,14 @@ $initials = function ($name) {
                 <div class="member-card-foot">
                     <span class="member-code">SOCIO #<?php echo str_pad((string) (int) $member['id'], 3, '0', STR_PAD_LEFT); ?></span>
                     <div class="member-card-actions">
-                        <a href="/index.php?controller=member&action=edit&id=<?php echo (int) $member['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
-                        <a href="/index.php?controller=member&action=delete&id=<?php echo (int) $member['id']; ?>"
+                        <?php if (Auth::can('member', 'edit')): ?>
+<a href="/index.php?controller=member&action=edit&id=<?php echo (int) $member['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+<?php endif; ?>
+                        <?php if (Auth::can('member', 'delete')): ?>
+<a href="/index.php?controller=member&action=delete&id=<?php echo (int) $member['id']; ?>"
                            class="btn btn-sm btn-danger"
                            onclick="return confirm('¿Está seguro de eliminar este miembro?')">Eliminar</a>
+<?php endif; ?>
                     </div>
                 </div>
             </article>
@@ -202,11 +208,15 @@ $initials = function ($name) {
                         </span>
                     </td>
                     <td class="actions-cell">
-                        <a href="/index.php?controller=member&action=edit&id=<?php echo (int) $member['id']; ?>" class="btn btn-sm btn-secondary" aria-label="Editar a <?php echo htmlspecialchars($member['name']); ?>">Editar</a>
-                        <a href="/index.php?controller=member&action=delete&id=<?php echo (int) $member['id']; ?>"
+                        <?php if (Auth::can('member', 'edit')): ?>
+<a href="/index.php?controller=member&action=edit&id=<?php echo (int) $member['id']; ?>" class="btn btn-sm btn-secondary" aria-label="Editar a <?php echo htmlspecialchars($member['name']); ?>">Editar</a>
+<?php endif; ?>
+                        <?php if (Auth::can('member', 'delete')): ?>
+<a href="/index.php?controller=member&action=delete&id=<?php echo (int) $member['id']; ?>"
                            class="btn btn-sm btn-danger"
                            aria-label="Eliminar a <?php echo htmlspecialchars($member['name']); ?>"
                            onclick="return confirm('¿Está seguro de eliminar este miembro?')">Eliminar</a>
+<?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

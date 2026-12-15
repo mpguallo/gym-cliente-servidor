@@ -206,6 +206,24 @@ Todos siguen el mismo flujo cliente-servidor y permiten listar, crear, editar y 
 | Accesos | `?controller=access` | Entradas y salidas de miembros, con método y fecha/hora |
 | Productos | `?controller=product` | Productos del gimnasio: categoría, precio, stock y estado |
 
+### Usuarios y roles
+
+El sistema pide iniciar sesión. Hay dos roles y el SERVIDOR decide los permisos en cada petición (el cliente solo oculta botones por comodidad):
+
+| Rol | Puede |
+|---|---|
+| Administrador | Todo: crear, editar y eliminar en todos los módulos |
+| Recepcionista | Operar miembros (crear/editar), pagos (registrar), accesos y casilleros (crear/editar); solo consulta clases, instructores, servicios, productos, rutinas y dietas. **No elimina nada** |
+
+Cuentas de demostración (cámbialas fuera de clase; las contraseñas se guardan con `password_hash`, nunca en texto plano):
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@gimnasio.com` | `Admin123!` |
+| Recepcionista | `recepcion@gimnasio.com` | `Recepcion123!` |
+
+Cómo encaja con los dos nodos: el Nodo 1 (cliente) está en otro origen, así que no usa cookies. El Nodo 2 entrega un identificador de sesión en la cabecera `X-Session-Token`; el cliente lo guarda en `sessionStorage` y lo reenvía en cada petición (CORS lo permite solo para `CLIENT_ORIGIN`). Sin token válido el servidor redirige al login (302) y una acción no permitida responde **403**. Al abrir el servidor directamente (sin cliente) se usa una cookie de sesión `HttpOnly` y `SameSite=Lax`. Tras 5 intentos fallidos seguidos se bloquea el login 30 segundos. Si ya tienes la base creada, vuelve a ejecutar `database/schema.sql` para agregar la tabla `users`.
+
 ### Dashboard y diseño
 
 La pantalla de inicio (`?controller=dashboard`) es un panel con datos reales de la base: personas en sala ahora, ingresos del mes, miembros activos, clase destacada, actividad semanal, resumen de casilleros, evolución de ingresos, instructor destacado y últimos accesos. Las consultas las hace el SERVIDOR (`models/Dashboard.php`); el cliente solo muestra el HTML recibido.

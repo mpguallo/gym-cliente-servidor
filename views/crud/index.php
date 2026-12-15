@@ -42,6 +42,7 @@ $display = function (array $field, array $row) {
 };
 ?>
 
+<?php $showActions = Auth::can($route, 'edit') || Auth::can($route, 'delete'); ?>
 <div class="page-header">
     <div class="page-header-left">
         <h2><?php echo htmlspecialchars($module['title']); ?> <span class="count-pill"><?php echo count($rows); ?></span></h2>
@@ -52,10 +53,12 @@ $display = function (array $field, array $row) {
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
             <input type="search" class="search-input" placeholder="Buscar en <?php echo htmlspecialchars(strtolower($module['title'])); ?>..." data-table-search aria-label="Filtrar tabla">
         </label>
-        <a href="/index.php?controller=<?php echo $route; ?>&action=create" class="btn btn-primary">
+        <?php if (Auth::can($route, 'create')): ?>
+<a href="/index.php?controller=<?php echo $route; ?>&action=create" class="btn btn-primary">
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
             Nuevo: <?php echo htmlspecialchars($module['singular']); ?>
         </a>
+<?php endif; ?>
     </div>
 </div>
 
@@ -67,13 +70,13 @@ $display = function (array $field, array $row) {
             <?php foreach ($listFields as $field): ?>
                 <th><?php echo htmlspecialchars($field['label']); ?></th>
             <?php endforeach; ?>
-            <th>Acciones</th>
+            <?php if ($showActions): ?><th>Acciones</th><?php endif; ?>
         </tr>
     </thead>
     <tbody>
         <?php if (empty($rows)): ?>
             <tr>
-                <td colspan="<?php echo count($listFields) + 2; ?>" class="text-center">No hay registros</td>
+                <td colspan="<?php echo count($listFields) + 1 + ($showActions ? 1 : 0); ?>" class="text-center">No hay registros</td>
             </tr>
         <?php else: ?>
             <?php foreach ($rows as $row): ?>
@@ -89,15 +92,19 @@ $display = function (array $field, array $row) {
                             <?php endif; ?>
                         </td>
                     <?php endforeach; ?>
-                    <td class="actions-cell">
-                        <a href="/index.php?controller=<?php echo $route; ?>&action=edit&id=<?php echo (int) $row['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+                    <?php if ($showActions): ?><td class="actions-cell">
+                        <?php if (Auth::can($route, 'edit')): ?>
+<a href="/index.php?controller=<?php echo $route; ?>&action=edit&id=<?php echo (int) $row['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+<?php endif; ?>
                         <!-- Eliminar usa POST: el SERVIDOR rechaza borrados por GET -->
-                        <form method="POST" action="/index.php?controller=<?php echo $route; ?>&action=delete" class="inline-form"
+                        <?php if (Auth::can($route, 'delete')): ?>
+<form method="POST" action="/index.php?controller=<?php echo $route; ?>&action=delete" class="inline-form"
                               onsubmit="return confirm('¿Está seguro de eliminar este registro?')">
                             <input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>">
                             <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
                         </form>
-                    </td>
+<?php endif; ?>
+                    </td><?php endif; ?>
                 </tr>
             <?php endforeach; ?>
         <?php endif; ?>

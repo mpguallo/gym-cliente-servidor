@@ -18,10 +18,12 @@ require_once __DIR__ . '/../layouts/header.php';
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
             <input type="search" class="search-input" placeholder="Buscar clase..." data-table-search aria-label="Filtrar clases">
         </label>
-        <a href="/index.php?controller=class&action=create" class="btn btn-primary">
+        <?php if (Auth::can('class', 'create')): ?>
+<a href="/index.php?controller=class&action=create" class="btn btn-primary">
             <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
             Nueva Clase
         </a>
+<?php endif; ?>
     </div>
 </div>
 
@@ -53,10 +55,14 @@ require_once __DIR__ . '/../layouts/header.php';
                     <td><?php echo htmlspecialchars($class['schedule_days']); ?></td>
                     <td><?php echo htmlspecialchars($class['capacity']); ?></td>
                     <td class="actions-cell">
-                        <a href="/index.php?controller=class&action=edit&id=<?php echo $class['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
-                        <a href="/index.php?controller=class&action=delete&id=<?php echo $class['id']; ?>" 
+                        <?php if (Auth::can('class', 'edit')): ?>
+<a href="/index.php?controller=class&action=edit&id=<?php echo $class['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+<?php endif; ?>
+                        <?php if (Auth::can('class', 'delete')): ?>
+<a href="/index.php?controller=class&action=delete&id=<?php echo $class['id']; ?>" 
                            class="btn btn-sm btn-danger" 
                            onclick="return confirm('¿Está seguro de eliminar esta clase?')">Eliminar</a>
+<?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
