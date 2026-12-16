@@ -73,11 +73,12 @@ spl_autoload_register(function ($class) {
 Auth::boot(PARTIAL_RESPONSE);
 
 // SERVIDOR: Obtiene parámetros de la petición HTTP del CLIENTE
-$controllerName = $_GET['controller'] ?? 'dashboard';
+$controllerName = $_GET['controller'] ?? (Auth::check() ? 'dashboard' : 'home');
 $action = $_GET['action'] ?? 'index';
 
 // SERVIDOR: Mapea nombres de controladores a clases
 $controllers = [
+    'home' => 'HomeController',
     'auth' => 'AuthController',
     'user' => 'UserController',
     'dashboard' => 'DashboardController',
@@ -106,8 +107,8 @@ if (!isset($controllers[$controllerName])) {
 
 $controllerClass = $controllers[$controllerName];
 
-// SERVIDOR: Control de acceso. Todo exige sesión salvo el login; luego se valida el rol.
-if ($controllerName !== 'auth') {
+// SERVIDOR: Control de acceso. Todo exige sesión salvo la portada pública y el login; luego se valida el rol.
+if (!in_array($controllerName, ['auth', 'home'], true)) {
     if (!Auth::check()) {
         header('Location: /index.php?controller=auth&action=login');
         exit;

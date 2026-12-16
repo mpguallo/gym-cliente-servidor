@@ -1319,6 +1319,31 @@
         });
     }
 
+    function initLandingPage(root) {
+        var lp = root.querySelector('[data-landing-page]');
+        document.body.classList.toggle('is-landing', !!lp);
+        if (!lp) { return; }
+
+        var vid = lp.querySelector('[data-lp-video]');
+        if (vid) {
+            vid.muted = true;
+            try { var p = vid.play(); if (p && p.catch) { p.catch(function () {}); } } catch (e) {}
+        }
+
+        lp.querySelectorAll('[data-lp-scroll]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var href = a.getAttribute('href') || '';
+                if (href.charAt(0) === '#') {
+                    var target = lp.querySelector(href) || document.querySelector(href);
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+    }
+
     /** Muestra la descripción del rol elegido en el formulario de usuarios. */
     function initRoleDescriptions(root) {
         var sel = root.querySelector('[data-role-select]');
@@ -1561,7 +1586,8 @@
     }
 
     /** Muestra la respuesta del servidor en la página. */
-    function render(result) {
+    function render(result, opts) {
+        opts = opts || {};
         content.innerHTML = result.html;
         window.scrollTo(0, 0);
         if (result.user !== undefined) { applyUser(result.user); }
@@ -1574,7 +1600,12 @@
             link.classList.toggle('is-active', !link.classList.contains('dock-fab') && link.dataset.controller === controller);
         });
         if (result.finalQuery) {
-            history.replaceState(null, '', '#' + result.finalQuery);
+            var nextHash = '#' + result.finalQuery;
+            if (opts.replaceHistory || opts.fromHistory) {
+                history.replaceState({ query: result.finalQuery }, '', nextHash);
+            } else if (window.location.hash !== nextHash) {
+                history.pushState({ query: result.finalQuery }, '', nextHash);
+            }
         }
 
         // Solo los mensajes de éxito desaparecen solos; los errores se quedan visibles
@@ -1712,6 +1743,7 @@
         initClassesView(content);
         initInstructorsView(content);
         initAuthPortal(content);
+        initLandingPage(content);
         initToasts(content);
         initCrudFormPreview(content);
         applyPagination(content, 1);
@@ -1734,12 +1766,12 @@
     // llegue la respuesta anterior, esa respuesta tardía se descarta y no pisa la pantalla nueva.
     var latestNavigation = 0;
 
-    async function go(query, method, body) {
+    async function go(query, method, body, opts) {
         var mine = ++latestNavigation;
         content.innerHTML = '<div class="loading-state"><span class="loading-spinner" aria-hidden="true"></span>Cargando desde el servidor...</div>';
         var result = await requestToServer(query, method || 'GET', body);
         if (mine !== latestNavigation) { return; }
-        render(result);
+        render(result, opts);
     }
 
     // Menú principal y dock móvil
@@ -1785,7 +1817,14 @@
         go(query, method, method === 'POST' ? new URLSearchParams(new FormData(form)) : null);
     });
 
+    // Botón Atrás / Adelante del navegador (historial SPA real entre Landing, Login y módulos)
+    window.addEventListener('popstate', function (e) {
+        var q = (e.state && e.state.query) || window.location.hash.slice(1);
+        var target = queryOf('/index.php?' + q) ? q : 'controller=home&action=index';
+        go(target, 'GET', null, { fromHistory: true });
+    });
+
     // Pantalla inicial (o la que indique el hash al recargar)
     var initial = window.location.hash.slice(1);
-    go(queryOf('/index.php?' + initial) ? initial : 'controller=dashboard&action=index');
+    go(queryOf('/index.php?' + initial) ? initial : 'controller=home&action=index', 'GET', null, { replaceHistory: true });
 })();

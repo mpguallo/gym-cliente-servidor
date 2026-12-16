@@ -12,9 +12,9 @@ $userInitials = $authUser ? strtoupper(function_exists('mb_substr') ? mb_substr(
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife · Panel de Gimnasio</title>
     <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
-    <link rel="stylesheet" href="/assets/css/style.css?v=32">
+    <link rel="stylesheet" href="/assets/css/style.css?v=35">
 </head>
-<body class="<?php echo $guest ? 'is-guest' : ''; ?>">
+<body class="<?php echo trim(($guest ? 'is-guest ' : '') . (!empty($isLandingBody) ? 'is-landing' : '')); ?>">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <!-- CLIENTE: Esta es la interfaz que el usuario ve en su navegador -->
     <div class="shell">

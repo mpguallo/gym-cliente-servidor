@@ -74,9 +74,15 @@ $slides = [
 
         <!-- Lado Derecho: Panel Luminoso Blanco-Menta -->
         <div class="auth-right">
+            <div class="auth-right-top">
+                <a href="/index.php?controller=home&action=index" class="auth-back-home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Volver al inicio
+                </a>
+            </div>
             <div class="auth-right-main">
                 <div class="auth-wordmark-center">
-                    <span class="auth-wordmark">
+                    <a href="/index.php?controller=home&action=index" class="auth-wordmark" style="text-decoration:none;" title="Volver a la portada FitLife">
                         <svg viewBox="0 0 28 28" aria-hidden="true">
                             <g transform="rotate(-45 14 14)">
                                 <rect x="3" y="10" width="3.2" height="8" rx="1.4" fill="currentColor" stroke="none"/>
@@ -87,7 +93,7 @@ $slides = [
                             </g>
                         </svg>
                         FitLife
-                    </span>
+                    </a>
                 </div>
 
                 <h2 class="auth-right-title">Acceder al Sistema</h2>

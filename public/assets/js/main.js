@@ -1269,6 +1269,31 @@
         });
     }
 
+    function initLandingPage(root) {
+        var lp = root.querySelector('[data-landing-page]');
+        document.body.classList.toggle('is-landing', !!lp);
+        if (!lp) { return; }
+
+        var vid = lp.querySelector('[data-lp-video]');
+        if (vid) {
+            vid.muted = true;
+            try { var p = vid.play(); if (p && p.catch) { p.catch(function () {}); } } catch (e) {}
+        }
+
+        lp.querySelectorAll('[data-lp-scroll]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                var href = a.getAttribute('href') || '';
+                if (href.charAt(0) === '#') {
+                    var target = lp.querySelector(href) || document.querySelector(href);
+                    if (target) {
+                        e.preventDefault();
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            });
+        });
+    }
+
     /** Muestra la descripción del rol elegido en el formulario de usuarios. */
     function initRoleDescriptions(root) {
         var sel = root.querySelector('[data-role-select]');
@@ -1551,6 +1576,7 @@
         initClassesView(document);
         initInstructorsView(document);
         initAuthPortal(document);
+        initLandingPage(document);
         initToasts(document);
         initCrudFormPreview(document);
         applyPagination(document, 1);
