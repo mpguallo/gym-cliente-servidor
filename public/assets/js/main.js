@@ -1292,6 +1292,68 @@
                 }
             });
         });
+
+        // Visor interactivo de clases en el dock inferior del Hero
+        var hcRaw = lp.getAttribute('data-lp-hero-classes');
+        if (hcRaw) {
+            var hcList = [];
+            try { hcList = JSON.parse(hcRaw) || []; } catch (e) { hcList = []; }
+            if (hcList.length > 1) {
+                var hcIdx = 0;
+                var hcName = lp.querySelector('[data-lp-hc-name]');
+                var hcTime = lp.querySelector('[data-lp-hc-time]');
+                var hcMeta = lp.querySelector('[data-lp-hc-meta]');
+                var showHc = function (next) {
+                    hcIdx = (next + hcList.length) % hcList.length;
+                    var item = hcList[hcIdx];
+                    if (hcName) { hcName.textContent = item.name || ''; }
+                    if (hcTime) { hcTime.textContent = item.time || ''; }
+                    if (hcMeta) { hcMeta.textContent = 'Coach ' + (item.instructor || '') + ' · ' + (item.days || ''); }
+                };
+                var prevHc = lp.querySelector('[data-lp-hc-prev]');
+                var nextHc = lp.querySelector('[data-lp-hc-next]');
+                if (prevHc) { prevHc.addEventListener('click', function () { showHc(hcIdx - 1); }); }
+                if (nextHc) { nextHc.addEventListener('click', function () { showHc(hcIdx + 1); }); }
+            }
+        }
+
+        // Selector interactivo de Experiencia FitLife (4 zonas)
+        var expTabs = lp.querySelectorAll('[data-lp-exp-tab]');
+        var expPanels = lp.querySelectorAll('[data-lp-exp-panel]');
+        expTabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var id = tab.getAttribute('data-lp-exp-tab');
+                expTabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.classList.toggle('is-active', on);
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                expPanels.forEach(function (panel) {
+                    var on = panel.getAttribute('data-lp-exp-panel') === id;
+                    panel.hidden = !on;
+                    panel.classList.toggle('is-active', on);
+                });
+            });
+        });
+
+        // Filtro interactivo de Disciplinas por día de la semana
+        var dayPills = lp.querySelectorAll('[data-lp-day]');
+        var classCards = lp.querySelectorAll('[data-lp-class-days]');
+        var emptyMsg = lp.querySelector('[data-lp-classes-empty]');
+        dayPills.forEach(function (pill) {
+            pill.addEventListener('click', function () {
+                var day = pill.getAttribute('data-lp-day') || 'all';
+                dayPills.forEach(function (b) { b.classList.toggle('is-active', b === pill); });
+                var visible = 0;
+                classCards.forEach(function (card) {
+                    var days = (card.getAttribute('data-lp-class-days') || '').split(',');
+                    var show = day === 'all' || days.indexOf(day) !== -1;
+                    card.hidden = !show;
+                    if (show) { visible++; }
+                });
+                if (emptyMsg) { emptyMsg.hidden = visible > 0; }
+            });
+        });
     }
 
     /** Muestra la descripción del rol elegido en el formulario de usuarios. */
