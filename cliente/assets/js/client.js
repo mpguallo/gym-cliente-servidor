@@ -1687,7 +1687,9 @@
                 }
                 if (greetEl) {
                     var h = now.getHours();
-                    greetEl.textContent = h < 12 ? '¡Buenos días, Recepción! 💪' : (h < 19 ? '¡Buenas tardes, Recepción! 💪' : '¡Buenas noches, Recepción! 💪');
+                    var who = greetEl.getAttribute('data-greeting-name');
+                    var sfx = who ? ', ' + who : '';
+                    greetEl.textContent = (h < 12 ? '¡Buenos días' : (h < 19 ? '¡Buenas tardes' : '¡Buenas noches')) + sfx + '! 💪';
                 }
             };
             tickClock();

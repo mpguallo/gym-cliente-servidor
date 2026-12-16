@@ -230,7 +230,11 @@ $lowStockCount = count($data['lowStock']);
     <!-- Topbar FitLife -->
     <header class="fit-topbar">
         <div class="fit-greeting">
-            <h2 data-dynamic-greeting>¡Hola, Recepción! 💪</h2>
+            <?php
+            $greetUser = Auth::user();
+            $greetName = $greetUser ? trim((string) strtok((string) $greetUser['name'], ' ')) : '';
+            ?>
+            <h2 data-dynamic-greeting data-greeting-name="<?php echo $e($greetName); ?>">¡Hola<?php echo $greetName !== '' ? ', ' . $e($greetName) : ''; ?>! 💪</h2>
             <p><?php echo $e(ucfirst($today)); ?> · Panel operativo FitLife</p>
         </div>
 
