@@ -1259,14 +1259,51 @@
         }
 
         roleBtns.forEach(function (btn) {
-            btn.addEventListener('click', function () {
+            btn.addEventListener('click', function (e) {
+                if (btn.tagName === 'A') { e.preventDefault(); }
                 if (emailIn) { emailIn.value = btn.getAttribute('data-fill-email') || ''; }
                 if (passIn)  { passIn.value = btn.getAttribute('data-fill-pass') || ''; }
                 roleBtns.forEach(function (b) { b.classList.toggle('is-picked', b === btn); });
-                var submitBtn = portal.querySelector('.auth-cta');
+                var submitBtn = portal.querySelector('.auth-submit-v2, .auth-cta');
                 if (submitBtn) { submitBtn.focus(); }
             });
         });
+
+        var slidesRaw = portal.getAttribute('data-auth-slides');
+        if (slidesRaw) {
+            var slides = [];
+            try { slides = JSON.parse(slidesRaw) || []; } catch (e) { slides = []; }
+            if (slides.length > 1) {
+                var idx = 0;
+                var stage = portal.querySelector('[data-auth-stage]');
+                var vidEl = portal.querySelector('[data-auth-video]');
+                var tEl = portal.querySelector('[data-auth-slide-title]');
+                var cEl = portal.querySelector('[data-auth-slide-copy]');
+                var nEl = portal.querySelector('[data-auth-slide-idx]');
+                if (vidEl) {
+                    vidEl.muted = true;
+                    try { var p = vidEl.play(); if (p && p.catch) { p.catch(function () {}); } } catch (e) {}
+                }
+                var showSlide = function (next) {
+                    idx = (next + slides.length) % slides.length;
+                    var s = slides[idx];
+                    if (stage && s.img) { stage.style.backgroundImage = "url('" + s.img + "')"; }
+                    if (vidEl) {
+                        vidEl.classList.toggle('is-hidden', !s.video);
+                        if (s.video) {
+                            try { var p2 = vidEl.play(); if (p2 && p2.catch) { p2.catch(function () {}); } } catch (e) {}
+                        }
+                    }
+                    if (tEl) { tEl.textContent = s.title || ''; }
+                    if (cEl) { cEl.textContent = s.copy || ''; }
+                    if (nEl) { nEl.textContent = String(idx + 1).padStart(2, '0'); }
+                };
+                var prevBtn = portal.querySelector('[data-auth-prev]');
+                var nextBtn = portal.querySelector('[data-auth-next]');
+                if (prevBtn) { prevBtn.addEventListener('click', function () { showSlide(idx - 1); }); }
+                if (nextBtn) { nextBtn.addEventListener('click', function () { showSlide(idx + 1); }); }
+            }
+        }
     }
 
     function initToasts(root) {
