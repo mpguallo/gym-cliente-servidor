@@ -303,6 +303,19 @@ El proyecto incluye un pipeline completo de DevSecOps con GitHub Actions:
 
 Consulta `DEVSECOPS.md` para más detalles sobre el pipeline CI/CD.
 
+## ☁️ Demo en línea (Render)
+
+El proyecto está desplegado en Render con los dos nodos separados y una base PostgreSQL:
+
+| Nodo | URL |
+|---|---|
+| **Nodo 1 · Cliente** (HTML/CSS/JS estático) | https://gym-cliente.onrender.com |
+| **Nodo 2 · Servidor** (PHP + PostgreSQL) | https://gym-servidor.onrender.com |
+
+- Para ver la barra de nodos y el registro de tráfico entre ellos, abre https://gym-cliente.onrender.com/?demo=1 (`?demo=0` la oculta).
+- En el plan gratuito el servidor se duerme tras unos minutos sin uso: la primera carga puede tardar cerca de un minuto.
+- La configuración está en `render.yaml` y los pasos en `DESPLIEGUE_DOS_NODOS.md`.
+
 ## 🖥️ Despliegue en Dos Nodos
 
 El proyecto puede desplegarse en dos nodos separados para demostrar claramente la arquitectura Cliente-Servidor:
