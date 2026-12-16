@@ -74,22 +74,22 @@ $slides = [
 
         <!-- Lado Derecho: Panel Luminoso Blanco-Menta -->
         <div class="auth-right">
-            <div class="auth-right-top">
-                <span class="auth-wordmark">
-                    <svg viewBox="0 0 28 28" aria-hidden="true">
-                        <g transform="rotate(-45 14 14)">
-                            <rect x="3" y="10" width="3.2" height="8" rx="1.4" fill="currentColor" stroke="none"/>
-                            <rect x="7.4" y="7.5" width="3.6" height="13" rx="1.6" fill="currentColor" stroke="none"/>
-                            <rect x="11" y="12.4" width="6" height="3.2" rx="1" fill="currentColor" stroke="none"/>
-                            <rect x="17" y="7.5" width="3.6" height="13" rx="1.6" fill="currentColor" stroke="none"/>
-                            <rect x="21.8" y="10" width="3.2" height="8" rx="1.4" fill="currentColor" stroke="none"/>
-                        </g>
-                    </svg>
-                    FitLife
-                </span>
-            </div>
-
             <div class="auth-right-main">
+                <div class="auth-wordmark-center">
+                    <span class="auth-wordmark">
+                        <svg viewBox="0 0 28 28" aria-hidden="true">
+                            <g transform="rotate(-45 14 14)">
+                                <rect x="3" y="10" width="3.2" height="8" rx="1.4" fill="currentColor" stroke="none"/>
+                                <rect x="7.4" y="7.5" width="3.6" height="13" rx="1.6" fill="currentColor" stroke="none"/>
+                                <rect x="11" y="12.4" width="6" height="3.2" rx="1" fill="currentColor" stroke="none"/>
+                                <rect x="17" y="7.5" width="3.6" height="13" rx="1.6" fill="currentColor" stroke="none"/>
+                                <rect x="21.8" y="10" width="3.2" height="8" rx="1.4" fill="currentColor" stroke="none"/>
+                            </g>
+                        </svg>
+                        FitLife
+                    </span>
+                </div>
+
                 <h2 class="auth-right-title">Acceder al Sistema</h2>
                 <p class="auth-right-sub">Bienvenido, ingresa tus credenciales de FitLife</p>
 

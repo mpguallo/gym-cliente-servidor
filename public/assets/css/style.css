@@ -9392,8 +9392,28 @@ body.is-guest {
     font-weight: 700;
 }
 
+.auth-wordmark-center {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+
+.auth-wordmark-center .auth-wordmark {
+    font-size: 21px;
+    gap: 9px;
+}
+
+.auth-wordmark-center .auth-wordmark svg {
+    width: 32px;
+    height: 32px;
+}
+
 .auth-right-main {
-    margin: 18px 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
 }
 
 .auth-right-title {
