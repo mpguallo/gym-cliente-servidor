@@ -226,6 +226,10 @@ Cuentas de demostración (cámbialas fuera de clase; las contraseñas se guardan
 
 Cómo encaja con los dos nodos: el Nodo 1 (cliente) está en otro origen, así que no usa cookies. El Nodo 2 entrega un identificador de sesión en la cabecera `X-Session-Token`; el cliente lo guarda en `sessionStorage` y lo reenvía en cada petición (CORS lo permite solo para `CLIENT_ORIGIN`). Sin token válido el servidor redirige al login (302) y una acción no permitida responde **403**. Al abrir el servidor directamente (sin cliente) se usa una cookie de sesión `HttpOnly` y `SameSite=Lax`. Tras 5 intentos fallidos seguidos se bloquea el login 30 segundos. Si ya tienes la base creada, vuelve a ejecutar `database/schema.sql` para agregar la tabla `users`.
 
+### Portada pública (landing)
+
+La primera pantalla sin sesión (`?controller=home`) es una portada pública de FitLife: héroe con video, horario del club, experiencia por zonas, disciplinas con filtro por día, coaches y membresías. No pide login; el SERVIDOR la arma con datos reales de la base (clases, instructores activos, servicios y planes) y **no expone correos ni datos personales**. Desde ahí el botón «Iniciar sesión» lleva al formulario, y si ya hay sesión se redirige al dashboard. El resto de módulos sigue exigiendo login.
+
 ### Dashboard y diseño
 
 La pantalla de inicio (`?controller=dashboard`) es un panel con datos reales de la base: personas en sala ahora, ingresos del mes, miembros activos, clase destacada, actividad semanal, resumen de casilleros, evolución de ingresos, instructor destacado y últimos accesos. Las consultas las hace el SERVIDOR (`models/Dashboard.php`); el cliente solo muestra el HTML recibido.
@@ -313,7 +317,7 @@ El proyecto puede desplegarse en dos nodos separados para demostrar claramente l
 ./iniciar-nodos.sh         # Linux / macOS
 ```
 
-Abre **http://localhost:8081** (Nodo 1). El cliente pide cada pantalla por HTTP al Nodo 2 (`http://localhost:8000`) y muestra un *registro de comunicación* con cada petición y qué nodo respondió. Si apagas el Nodo 2, el cliente lo detecta y lo informa. Pasos para la evidencia de ejecución y capturas de referencia en `DESPLIEGUE_DOS_NODOS.md` y `evidencia/`.
+Abre **http://localhost:8081/?demo=1** (Nodo 1; el parámetro `demo=1` muestra la barra de nodos y el botón «Ver tráfico entre nodos», que en el uso normal están ocultos). El cliente pide cada pantalla por HTTP al Nodo 2 (`http://localhost:8000`) y muestra un *registro de comunicación* con cada petición y qué nodo respondió. Si apagas el Nodo 2, el cliente lo detecta y lo informa. Pasos para la evidencia de ejecución y capturas de referencia en `DESPLIEGUE_DOS_NODOS.md` y `evidencia/`.
 
 ### Los 2 nodos con Docker
 

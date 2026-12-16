@@ -46,11 +46,14 @@ php -S localhost:8081 -t cliente    # NODO 1 - CLIENTE (solo archivos estáticos
 
 Capturas de referencia en [`evidencia/`](evidencia/).
 
-- `01`/`03`: Nodo 1 (cliente) mostrando datos que respondió el Nodo 2, con el registro de comunicación.
-- `02`/`04`: Nodo 2 detenido; el cliente lo detecta y avisa.
+- `01`: Instructores en el Nodo 1 (cliente) con datos que respondió el Nodo 2, la barra de nodos y el registro de comunicación.
+- `02`: Nodo 2 detenido (`docker stop`); el cliente lo detecta y avisa.
+- `03`: con Docker, Casilleros en el Nodo 1 consumiendo al Nodo 2 (barra superior: «Conectado: NODO 2 - SERVIDOR (localhost:8082)»).
+- `04`: con Docker, Nodo 2 detenido mientras se abre Pagos; el cliente muestra el error.
 - `05`: inicio de sesión (el servidor valida las credenciales).
 - `06`: sesión de recepcionista, en solo lectura sobre Instructores (el servidor responde 403 a lo no permitido).
 - `07`/`08`: módulo Usuarios (solo administrador): lista de cuentas y formulario con la descripción de permisos del rol.
+- `09`: portada pública del Nodo 1, armada con datos reales del servidor.
 
 ### Archivos de esta arquitectura
 
