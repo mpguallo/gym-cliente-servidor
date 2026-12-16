@@ -1,0 +1,62 @@
+# Blueprint de Render: crea la base de datos, el Nodo 2 (servidor) y el Nodo 1 (cliente).
+# Uso: Render > New + > Blueprint > elegir este repositorio.
+# Al crearlo, Render pide los valores marcados con "sync: false":
+#   - SERVER_URL   (cliente)  -> URL publica del servidor, p. ej. https://gym-servidor.onrender.com (sin "/" final)
+#   - CLIENT_ORIGIN (servidor) -> URL publica del cliente,  p. ej. https://gym-cliente.onrender.com  (sin "/" final)
+# Como esas URLs se conocen despues de crear los servicios, puedes poner cualquier texto
+# y corregirlo luego en Environment de cada servicio. Las tablas se cargan una vez con
+# psql (ver DESPLIEGUE_DOS_NODOS.md, seccion Render).
+
+databases:
+  - name: gym-db
+    databaseName: gimnasio_db
+    user: gym_user
+    plan: free
+    region: oregon
+
+services:
+  # NODO 2 - SERVIDOR: PHP + Apache (Docker), conectado a la base de datos
+  - type: web
+    name: gym-servidor
+    runtime: docker
+    dockerfilePath: ./docker/servidor/Dockerfile
+    dockerContext: .
+    plan: free
+    region: oregon
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: gym-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: gym-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: gym-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: gym-db
+          property: user
+      - key: DB_PASS
+        fromDatabase:
+          name: gym-db
+          property: password
+      - key: PORT
+        value: "80"
+      - key: CLIENT_ORIGIN
+        sync: false
+
+  # NODO 1 - CLIENTE: sitio estatico (HTML/CSS/JS), sin PHP
+  - type: web
+    name: gym-cliente
+    runtime: static
+    rootDir: cliente
+    buildCommand: |
+      echo "window.APP_CONFIG = { serverUrl: '$SERVER_URL' };" > config.js
+    staticPublishPath: .
+    envVars:
+      - key: SERVER_URL
+        sync: false

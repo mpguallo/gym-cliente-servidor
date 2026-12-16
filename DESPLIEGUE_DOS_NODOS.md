@@ -627,3 +627,19 @@ Esto elimina el error "illegal group name" en macOS.
 ---
 
 **Configuración lista para despliegue en dos nodos** 🚀
+
+## ☁️ Despliegue en Render
+
+El archivo `render.yaml` crea los tres recursos: base de datos PostgreSQL (`gym-db`), Nodo 2 (`gym-servidor`, Docker) y Nodo 1 (`gym-cliente`, sitio estático).
+
+1. Render → **New + → Blueprint** → elige este repositorio. Cuando pida `SERVER_URL` y `CLIENT_ORIGIN`, escribe cualquier texto provisional.
+2. Cuando termine, copia las URLs públicas y corrige en **Environment**: `SERVER_URL` (en `gym-cliente`) con la URL del servidor y `CLIENT_ORIGIN` (en `gym-servidor`) con la URL del cliente, ambas con `https://` y sin `/` final. Vuelve a desplegar el cliente para que regenere `config.js`.
+3. Carga las tablas **una sola vez** desde tu PC con la *External Database URL* de `gym-db` (no la guardes en el repositorio):
+
+```powershell
+$env:PGCLIENTENCODING = "UTF8"
+psql "EXTERNAL_DATABASE_URL" -f database/schema.sql
+```
+
+4. Cambia las contraseñas de las cuentas de demostración desde el módulo Usuarios. En el plan gratuito el servidor se duerme tras unos minutos sin uso y la base expira a los 30 días.
+
