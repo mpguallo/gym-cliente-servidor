@@ -1,9 +1,9 @@
 <?php
 /**
- * Vista: Registrar Pago + recibo en vivo
+ * Vista: Registrar Pago + Comprobante FitLife en Vivo
  *
  * CLIENTE: Formulario que captura el pago y lo envía al SERVIDOR por POST.
- * El recibo de la derecha se actualiza en el navegador mientras se llena el formulario.
+ * El recibo de la derecha se actualiza en tiempo real mientras se llena el formulario.
  */
 
 require_once __DIR__ . '/../layouts/header.php';
@@ -11,13 +11,19 @@ require_once __DIR__ . '/../layouts/header.php';
 $postMethod = $_POST['payment_method'] ?? 'cash';
 ?>
 
-<div class="page-header">
-    <div class="page-header-left">
-        <a class="back-link" href="/index.php?controller=payment&action=index">← Volver a Pagos</a>
-        <h2>Registrar Pago</h2>
-        <p class="page-subtitle">Cobra una membresía y revisa el recibo antes de guardar</p>
+<header class="module-hero">
+    <div class="module-hero-left">
+        <span class="module-hero-icon" aria-hidden="true">
+            <svg><use href="/assets/img/icons.svg?v=13#i-payments"/></svg>
+        </span>
+        <div>
+            <a class="back-link" href="/index.php?controller=payment&action=index">← Volver a Pagos</a>
+            <h2 class="module-hero-title">Registrar <span>Pago</span></h2>
+            <p class="module-hero-sub">Cobra una membresía y verifica el comprobante digital antes de guardar</p>
+        </div>
     </div>
-</div>
+    <span class="module-hero-line" aria-hidden="true"></span>
+</header>
 
 <div class="member-form-layout" data-receipt-form>
     <form method="POST" action="/index.php?controller=payment&action=store" class="form form-wide">
@@ -80,11 +86,25 @@ $postMethod = $_POST['payment_method'] ?? 'cash';
 
             <div class="form-group">
                 <label for="payment_method">Método de pago *</label>
-                <select id="payment_method" name="payment_method" required>
+                <select id="payment_method" name="payment_method" required style="display:none;">
                     <option value="cash" <?php echo $postMethod === 'cash' ? 'selected' : ''; ?>>Efectivo</option>
                     <option value="card" <?php echo $postMethod === 'card' ? 'selected' : ''; ?>>Tarjeta</option>
                     <option value="transfer" <?php echo $postMethod === 'transfer' ? 'selected' : ''; ?>>Transferencia</option>
                 </select>
+                <div class="pay-method-picker" role="group" aria-label="Elegir método de pago">
+                    <button type="button" class="pay-pick-card<?php echo $postMethod === 'cash' ? ' is-active' : ''; ?>" data-pay-pick="cash">
+                        <svg aria-hidden="true"><use href="/assets/img/icons.svg?v=13#i-dollar"/></svg>
+                        Efectivo
+                    </button>
+                    <button type="button" class="pay-pick-card<?php echo $postMethod === 'card' ? ' is-active' : ''; ?>" data-pay-pick="card">
+                        <svg aria-hidden="true"><use href="/assets/img/icons.svg?v=13#i-payments"/></svg>
+                        Tarjeta
+                    </button>
+                    <button type="button" class="pay-pick-card<?php echo $postMethod === 'transfer' ? ' is-active' : ''; ?>" data-pay-pick="transfer">
+                        <svg aria-hidden="true"><use href="/assets/img/icons.svg?v=13#i-arrow-up-right"/></svg>
+                        Transferencia
+                    </button>
+                </div>
             </div>
 
             <div class="form-group form-span-2">
@@ -94,14 +114,14 @@ $postMethod = $_POST['payment_method'] ?? 'cash';
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn btn-primary">Registrar Pago</button>
+            <button type="submit" class="btn btn-primary">Confirmar y Registrar Pago</button>
             <a href="/index.php?controller=payment&action=index" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
 
-    <!-- Recibo en vivo -->
-    <aside class="member-pass receipt" aria-label="Vista previa del recibo">
-        <div class="pass-top">
+    <!-- Comprobante en vivo -->
+    <aside class="pay-ticket" aria-label="Vista previa del recibo">
+        <div class="pay-ticket-head">
             <span class="pass-brand">
                 <img src="/assets/img/logo.svg" alt="" width="24" height="24">
                 Recibo FitLife
@@ -109,9 +129,10 @@ $postMethod = $_POST['payment_method'] ?? 'cash';
             <span class="badge badge-inactive">Por registrar</span>
         </div>
 
-        <div class="receipt-total">
-            <span class="member-meta-lbl">Total a cobrar</span>
-            <span class="receipt-amount" data-rc-amount>$0,00</span>
+        <div class="pay-ticket-hero">
+            <span class="pay-ticket-k">Total a cobrar</span>
+            <span class="pay-ticket-amount" data-rc-amount>$0,00</span>
+            <span class="pay-ticket-status" style="color:var(--ink-3);">Vista previa en vivo</span>
         </div>
 
         <dl class="receipt-lines">

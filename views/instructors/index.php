@@ -1,29 +1,29 @@
 <?php
 /**
- * Vista: Lista de Instructores (tarjetas + tabla, con filtro por estado y búsqueda)
+ * Vista: Instructores · Matriz de Turnos & Especialidades
  *
- * CLIENTE: Muestra los instructores recibidos del SERVIDOR. El filtrado y el cambio de
- * vista ocurren en el navegador; crear, editar y eliminar son peticiones al SERVIDOR.
+ * Conecta instructores con sus clases reales de PostgreSQL para mostrar
+ * su línea de tiempo diaria (06:00–22:00), carga semanal, Calendario Semanal y Tabla.
  */
 
 require_once __DIR__ . '/../layouts/header.php';
 
-$total = count($instructors);
-$counts = ['active' => 0, 'inactive' => 0];
-$specialties = [];
-foreach ($instructors as $i) {
-    if (isset($counts[$i['status']])) {
-        $counts[$i['status']]++;
-    }
-    $sp = trim((string) ($i['specialization'] ?? ''));
-    if ($sp !== '') {
-        $specialties[strtolower($sp)] = true;
-    }
-}
+$e = function ($v) { return htmlspecialchars((string) $v); };
+$canCreate = Auth::can('instructor', 'create');
+$canEdit = Auth::can('instructor', 'edit');
+$canDelete = Auth::can('instructor', 'delete');
+$showActions = $canEdit || $canDelete;
+$classes = $classes ?? [];
 
-$statusText = ['active' => 'Activo', 'inactive' => 'Inactivo'];
-$statusClass = ['active' => 'success', 'inactive' => 'inactive'];
 $months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+$weekDays = [
+    'lun' => ['label' => 'Lunes',     'match' => 'lunes'],
+    'mar' => ['label' => 'Martes',    'match' => 'martes'],
+    'mie' => ['label' => 'Miércoles', 'match' => 'miér'],
+    'jue' => ['label' => 'Jueves',    'match' => 'jueves'],
+    'vie' => ['label' => 'Viernes',   'match' => 'viernes'],
+    'sab' => ['label' => 'Sábado',    'match' => 'sáb'],
+];
 
 $initials = function ($name) {
     $parts = preg_split('/\s+/u', trim((string) $name));
@@ -37,203 +37,384 @@ $initials = function ($name) {
     return $res !== '' ? $res : 'IN';
 };
 
-// Antigüedad en el equipo: "3 años", "8 meses", "Nuevo"
 $tenure = function ($date) {
     $ts = strtotime((string) $date);
-    if (!$ts) { return '—'; }
+    if (!$ts) { return 'Equipo FitLife'; }
     $d = (new DateTime('@' . $ts))->diff(new DateTime());
     if ($d->invert) { return 'Próximo ingreso'; }
-    if ($d->y >= 1) { return $d->y . ($d->y === 1 ? ' año' : ' años'); }
-    if ($d->m >= 1) { return $d->m . ($d->m === 1 ? ' mes' : ' meses'); }
+    if ($d->y >= 1) { return $d->y . ($d->y === 1 ? ' año en FitLife' : ' años en FitLife'); }
+    if ($d->m >= 1) { return $d->m . ($d->m === 1 ? ' mes en FitLife' : ' meses en FitLife'); }
     return 'Recién llegado';
 };
+
 $fmtDate = function ($date) use ($months) {
     $ts = strtotime((string) $date);
     return $ts ? date('j', $ts) . ' ' . $months[(int) date('n', $ts) - 1] . ' ' . date('Y', $ts) : '—';
 };
+
+$classifySpec = function ($spec) {
+    $low = function_exists('mb_strtolower') ? mb_strtolower((string) $spec, 'UTF-8') : strtolower((string) $spec);
+    if (strpos($low, 'yoga') !== false) {
+        return ['group' => 'mind', 'color' => '#a855f7'];
+    }
+    if (strpos($low, 'pilates') !== false || strpos($low, 'funcional') !== false) {
+        return ['group' => 'mind', 'color' => '#38bdf8'];
+    }
+    if (strpos($low, 'cross') !== false || strpos($low, 'box') !== false) {
+        return ['group' => 'combat', 'color' => '#fb7185'];
+    }
+    if (strpos($low, 'zumba') !== false || strpos($low, 'baile') !== false) {
+        return ['group' => 'cardio', 'color' => '#e879f9'];
+    }
+    if (strpos($low, 'spin') !== false || strpos($low, 'cardio') !== false) {
+        return ['group' => 'cardio', 'color' => '#4ade80'];
+    }
+    return ['group' => 'strength', 'color' => '#f59e0b'];
+};
+
+// Indexar clases reales por nombre de instructor
+$classesByCoach = [];
+foreach ($classes as $cl) {
+    $k = function_exists('mb_strtolower') ? mb_strtolower(trim((string) ($cl['instructor'] ?? '')), 'UTF-8') : strtolower(trim((string) ($cl['instructor'] ?? '')));
+    if ($k !== '') {
+        $classesByCoach[$k][] = $cl;
+    }
+}
+
+$calendarByDay = [];
+foreach ($weekDays as $dk => $_) { $calendarByDay[$dk] = []; }
+
+$enriched = [];
+foreach ($instructors as $inst) {
+    $name = (string) ($inst['name'] ?? '');
+    $spec = trim((string) ($inst['specialization'] ?? '')) ?: 'Entrenamiento General';
+    $status = (string) ($inst['status'] ?? 'active');
+    $isActive = ($status === 'active');
+    $meta = $classifySpec($spec);
+    $key = function_exists('mb_strtolower') ? mb_strtolower(trim($name), 'UTF-8') : strtolower(trim($name));
+    $myClasses = $classesByCoach[$key] ?? [];
+
+    // Calcular bloques en la regla 06:00 (360m) -> 22:00 (1320m) = 960 minutos
+    $slots = [];
+    $sessionsPerWeek = 0;
+    $summaryParts = [];
+
+    foreach ($myClasses as $cl) {
+        $ts = strtotime((string) ($cl['schedule_time'] ?? '08:00:00'));
+        $h = $ts ? (int) date('G', $ts) : 8;
+        $m = $ts ? (int) date('i', $ts) : 0;
+        $timeStr = $ts ? date('H:i', $ts) : '08:00';
+        $mins = max(360, min(1260, $h * 60 + $m));
+        $leftPct = round((($mins - 360) / 960) * 100, 1);
+        $widthPct = 12.5; // ~2h bloque visual legible en línea 06-22
+        if ($leftPct + $widthPct > 99) {
+            $leftPct = max(0, 99 - $widthPct);
+        }
+
+        $daysStr = (string) ($cl['schedule_days'] ?? '');
+        $daysLow = function_exists('mb_strtolower') ? mb_strtolower($daysStr, 'UTF-8') : strtolower($daysStr);
+        $matchedDays = 0;
+        foreach ($weekDays as $dk => $dm) {
+            $ok = (strpos($daysLow, $dm['match']) !== false)
+                || ($dk === 'mie' && strpos($daysLow, 'mier') !== false)
+                || ($dk === 'sab' && strpos($daysLow, 'sab') !== false);
+            if ($ok) {
+                $matchedDays++;
+                $calendarByDay[$dk][] = [
+                    'time'   => $timeStr,
+                    'class'  => (string) ($cl['name'] ?? 'Clase'),
+                    'coach'  => $name,
+                    'color'  => $meta['color'],
+                    'spec'   => $meta['group'],
+                    'status' => $status,
+                    'search' => strtolower($name . ' ' . $spec . ' ' . ($cl['name'] ?? '')),
+                ];
+            }
+        }
+        $sessionsPerWeek += max(1, $matchedDays);
+        $slots[] = [
+            'left'  => $leftPct,
+            'width' => $widthPct,
+            'name'  => (string) ($cl['name'] ?? 'Clase'),
+            'time'  => $timeStr,
+            'days'  => $daysStr,
+        ];
+        $summaryParts[] = ($cl['name'] ?? 'Clase') . ' · ' . $timeStr;
+    }
+
+    // Horas semanales estimadas (clases reales + piso/disponibilidad para activos)
+    if (!$isActive) {
+        $weeklyHours = 0;
+        $loadPct = 0;
+        $loadLabel = 'Inactivo / Fuera de turno';
+    } else {
+        $weeklyHours = ($sessionsPerWeek > 0) ? (8 + $sessionsPerWeek * 2) : 10;
+        $loadPct = min(100, (int) round(($weeklyHours / 22) * 100));
+        $loadLabel = $weeklyHours >= 18 ? 'Alta Carga' : ($weeklyHours >= 12 ? 'Óptimo' : 'Disponible');
+    }
+
+    $item = $inst;
+    $item['_spec'] = $spec;
+    $item['_group'] = $meta['group'];
+    $item['_color'] = $meta['color'];
+    $item['_initials'] = $initials($name);
+    $item['_tenure'] = $tenure($inst['hire_date'] ?? '');
+    $item['_slots'] = $slots;
+    $item['_hours'] = $weeklyHours;
+    $item['_load_pct'] = $loadPct;
+    $item['_load_lbl'] = $loadLabel;
+    $item['_summary'] = !empty($summaryParts) ? implode('  ·  ', array_slice($summaryParts, 0, 2)) : ($isActive ? 'Disponible para sesiones personalizadas' : 'Sin clases asignadas');
+    $item['_search'] = strtolower($name . ' ' . ($inst['email'] ?? '') . ' ' . $spec . ' ' . implode(' ', $summaryParts));
+    $enriched[] = $item;
+}
+
+// Ordenar cada día del calendario semanal por hora
+foreach ($calendarByDay as $dk => &$list) {
+    usort($list, function ($a, $b) { return strcmp($a['time'], $b['time']); });
+}
+unset($list);
+
+$total = count($enriched);
 ?>
 
-<div class="page-header">
-    <div class="page-header-left">
-        <h2>Instructores <span class="count-pill" data-visible-count><?php echo $total; ?></span></h2>
-        <p class="page-subtitle">Equipo de entrenadores, especialidades y disponibilidad</p>
-    </div>
-    <div class="page-toolbar">
-        <div class="view-toggle" role="group" aria-label="Cambiar vista">
-            <button type="button" class="view-toggle-btn is-active" data-view-switch="cards" aria-pressed="true">Tarjetas</button>
-            <button type="button" class="view-toggle-btn" data-view-switch="table" aria-pressed="false">Tabla</button>
+<div class="inst-hub" data-inst-root>
+    <!-- Encabezado Hero -->
+    <header class="module-hero">
+        <div class="module-hero-left">
+            <span class="module-hero-icon" aria-hidden="true">
+                <svg><use href="/assets/img/icons.svg?v=13#i-instructors"/></svg>
+            </span>
+            <div>
+                <h2 class="module-hero-title">
+                    <span>Instructores</span>
+                </h2>
+                <p class="module-hero-sub">Control interactivo de horarios, disciplinas y carga semanal del equipo</p>
+            </div>
         </div>
 
-        <label class="search-box">
-            <input type="search" class="search-input" placeholder="Buscar instructor..." data-table-search aria-label="Filtrar instructores">
-            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-search"/></svg>
-        </label>
+        <div class="module-hero-right">
+            <label class="search-box">
+                <input type="search" class="search-input" placeholder="Buscar por instructor, especialidad o clase..." data-inst-search aria-label="Filtrar instructores">
+                <svg aria-hidden="true"><use href="/assets/img/icons.svg?v=13#i-search"/></svg>
+            </label>
 
-        <?php if (Auth::can('instructor', 'create')): ?>
-<a href="/index.php?controller=instructor&action=create" class="btn btn-primary">
-            <svg aria-hidden="true"><use href="/assets/img/icons.svg#i-plus"/></svg>
-            Nuevo Instructor
-        </a>
-<?php endif; ?>
+            <div class="rt-view-tabs" role="group" aria-label="Modo de visualización">
+                <button type="button" class="rt-view-tab is-active" data-inst-view="shifts" aria-pressed="true">Vista de Turnos</button>
+                <button type="button" class="rt-view-tab" data-inst-view="calendar" aria-pressed="false">Calendario Semanal</button>
+                <button type="button" class="rt-view-tab" data-inst-view="table" aria-pressed="false">Tabla</button>
+            </div>
+
+            <?php if ($canCreate): ?>
+                <a href="/index.php?controller=instructor&action=create" class="btn-neon-pill">
+                    <span class="btn-neon-plus" aria-hidden="true">
+                        <svg><use href="/assets/img/icons.svg?v=13#i-plus"/></svg>
+                    </span>
+                    Nuevo Instructor
+                </a>
+            <?php endif; ?>
+        </div>
+        <span class="module-hero-line" aria-hidden="true"></span>
+    </header>
+
+    <!-- Barra de Filtros por Especialidad + Estado -->
+    <div class="inst-filters" role="group" aria-label="Filtrar instructores por especialidad y estado">
+        <button type="button" class="inst-filter-pill is-active" data-inst-spec="all" aria-pressed="true">Todos los Instructores</button>
+        <button type="button" class="inst-filter-pill" data-inst-spec="mind" aria-pressed="false">Yoga & Pilates</button>
+        <button type="button" class="inst-filter-pill" data-inst-spec="combat" aria-pressed="false">CrossFit & Boxeo</button>
+        <button type="button" class="inst-filter-pill" data-inst-spec="cardio" aria-pressed="false">Spinning & Cardio</button>
+        <button type="button" class="inst-filter-pill" data-inst-spec="strength" aria-pressed="false">Musculación</button>
+        <button type="button" class="inst-filter-pill" data-inst-status="active" aria-pressed="false"><i class="inst-dot is-green"></i> Activos</button>
+        <button type="button" class="inst-filter-pill" data-inst-status="inactive" aria-pressed="false"><i class="inst-dot is-red"></i> Inactivos</button>
     </div>
-</div>
 
-<!-- Resumen y filtro rápido por estado -->
-<div class="member-stats member-stats-3" role="group" aria-label="Filtrar instructores por estado">
-    <button type="button" class="member-stat is-active" data-status-filter="all" aria-pressed="true">
-        <span class="member-stat-icon" aria-hidden="true"><svg><use href="/assets/img/icons.svg#i-instructors"/></svg></span>
-        <span class="member-stat-body">
-            <span class="member-stat-num"><?php echo $total; ?></span>
-            <span class="member-stat-label">Todo el equipo</span>
-        </span>
-        <span class="member-stat-pct"><?php echo count($specialties); ?> <?php echo count($specialties) === 1 ? 'especialidad' : 'especialidades'; ?></span>
-    </button>
-
-    <button type="button" class="member-stat stat-success" data-status-filter="active" aria-pressed="false">
-        <span class="member-stat-icon" aria-hidden="true"><svg><use href="/assets/img/icons.svg#i-pulse"/></svg></span>
-        <span class="member-stat-body">
-            <span class="member-stat-num"><?php echo $counts['active']; ?></span>
-            <span class="member-stat-label">Activos</span>
-        </span>
-        <span class="member-stat-pct"><?php echo $total ? (int) round($counts['active'] / $total * 100) : 0; ?>%</span>
-    </button>
-
-    <button type="button" class="member-stat stat-inactive" data-status-filter="inactive" aria-pressed="false">
-        <span class="member-stat-icon" aria-hidden="true"><svg><use href="/assets/img/icons.svg#i-clock"/></svg></span>
-        <span class="member-stat-body">
-            <span class="member-stat-num"><?php echo $counts['inactive']; ?></span>
-            <span class="member-stat-label">Inactivos</span>
-        </span>
-        <span class="member-stat-pct"><?php echo $total ? (int) round($counts['inactive'] / $total * 100) : 0; ?>%</span>
-    </button>
-</div>
-
-<!-- Vista 1: Tarjetas (por defecto) -->
-<section class="member-cards-grid" data-view-panel="cards" aria-label="Tarjetas de instructores">
-    <?php if (empty($instructors)): ?>
-        <div class="cards-empty">Todavía no hay instructores registrados. Agrega el primero con «Nuevo Instructor».</div>
-    <?php else: ?>
-        <?php foreach ($instructors as $instructor): ?>
-            <?php
-            $spec = trim((string) ($instructor['specialization'] ?? ''));
-            $blob = strtolower($instructor['name'] . ' ' . $instructor['email'] . ' ' . $spec . ' ' . ($instructor['phone'] ?? ''));
-            ?>
-            <article class="member-card instructor-card"
-                     data-member-item
-                     data-status="<?php echo htmlspecialchars($instructor['status']); ?>"
-                     data-search="<?php echo htmlspecialchars($blob); ?>">
-                <div class="member-card-head">
-                    <div class="member-card-who">
-                        <span class="member-avatar" aria-hidden="true"><?php echo htmlspecialchars($initials($instructor['name'])); ?></span>
-                        <div class="member-id">
-                            <span class="member-name"><?php echo htmlspecialchars($instructor['name']); ?></span>
-                            <span class="member-email"><?php echo htmlspecialchars($instructor['email']); ?></span>
+    <!-- VISTA 1: MATRIZ DE TURNOS GANTT (06:00 -> 22:00) -->
+    <section class="inst-matrix" data-inst-panel="shifts" aria-label="Matriz diaria de turnos por instructor">
+        <?php if (empty($enriched)): ?>
+            <div class="cards-empty">Todavía no hay instructores registrados.</div>
+        <?php else: ?>
+            <?php foreach ($enriched as $it): ?>
+                <?php $isActive = (($it['status'] ?? 'active') === 'active'); ?>
+                <article class="inst-row<?php echo $isActive ? '' : ' is-inactive'; ?>"
+                         style="--inst-color: <?php echo $e($it['_color']); ?>;"
+                         data-inst-card
+                         data-spec="<?php echo $e($it['_group']); ?>"
+                         data-status="<?php echo $isActive ? 'active' : 'inactive'; ?>"
+                         data-search="<?php echo $e($it['_search']); ?>">
+                    <!-- Col 1: Identidad -->
+                    <div class="inst-who">
+                        <span class="inst-hex" aria-hidden="true"><?php echo $e($it['_initials']); ?></span>
+                        <div class="inst-who-body">
+                            <div class="inst-name-row">
+                                <h3 class="inst-name" title="<?php echo $e($it['name']); ?>"><?php echo $e($it['name']); ?></h3>
+                                <span class="inst-code">COACH #<?php echo str_pad((string) (int) $it['id'], 3, '0', STR_PAD_LEFT); ?></span>
+                            </div>
+                            <span class="inst-email"><?php echo $e($it['email']); ?></span>
+                            <div class="inst-tags">
+                                <span class="inst-spec-chip"><?php echo $e($it['_spec']); ?></span>
+                                <span class="inst-tenure-chip"><?php echo $e($it['_tenure']); ?></span>
+                            </div>
                         </div>
                     </div>
-                    <span class="badge badge-<?php echo $statusClass[$instructor['status']] ?? 'inactive'; ?>">
-                        <?php echo htmlspecialchars($statusText[$instructor['status']] ?? $instructor['status']); ?>
-                    </span>
-                </div>
 
-                <div class="spec-row">
-                    <?php if ($spec !== ''): ?>
-                        <span class="spec-tag"><?php echo htmlspecialchars($spec); ?></span>
+                    <!-- Col 2: Línea de tiempo 06:00 -> 22:00 -->
+                    <div class="inst-gantt">
+                        <div class="inst-ruler" aria-hidden="true">
+                            <span>06:00</span><span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span><span>20:00</span><span>22:00</span>
+                        </div>
+
+                        <?php if (!$isActive): ?>
+                            <div class="inst-track is-off">Fuera de turno · Sin clases asignadas</div>
+                        <?php else: ?>
+                            <div class="inst-track">
+                                <!-- Bloque base de disponibilidad en planta -->
+                                <div class="inst-slot-free" style="left: 18%; width: 52%;">Disponible · Piso & Personalizado</div>
+                                <?php foreach ($it['_slots'] as $sl): ?>
+                                    <div class="inst-slot-class"
+                                         style="left: <?php echo $sl['left']; ?>%; width: <?php echo $sl['width']; ?>%;"
+                                         title="<?php echo $e($sl['name'] . ' · ' . $sl['time'] . ' (' . $sl['days'] . ')'); ?>">
+                                        <?php echo $e($sl['name']); ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="inst-gantt-foot">
+                            <span class="inst-state-txt<?php echo $isActive ? '' : ' is-off'; ?>">
+                                <i class="inst-dot <?php echo $isActive ? 'is-green' : 'is-red'; ?>"></i>
+                                <?php echo $isActive ? 'Activo · En turno' : 'Inactivo · Fuera de turno'; ?>
+                            </span>
+                            <span class="inst-next-txt"><?php echo $e($it['_summary']); ?></span>
+                        </div>
+                    </div>
+
+                    <!-- Col 3: Carga Semanal -->
+                    <div class="inst-load">
+                        <span class="inst-load-hrs"><?php echo (int) $it['_hours']; ?>h / sem</span>
+                        <div class="inst-load-bar" aria-hidden="true">
+                            <div class="inst-load-fill" style="width: <?php echo (int) $it['_load_pct']; ?>%;"></div>
+                        </div>
+                        <span class="inst-load-lbl"><?php echo $e($it['_load_lbl']); ?></span>
+                    </div>
+
+                    <!-- Col 4: Acciones -->
+                    <div class="inst-actions">
+                        <button type="button" class="btn btn-sm btn-secondary" data-inst-jump-cal="<?php echo $e(strtolower($it['name'])); ?>">
+                            Ver Horarios
+                        </button>
+                        <?php if ($showActions): ?>
+                            <div class="inst-actions-sub">
+                                <?php if ($canEdit): ?>
+                                    <a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $it['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+                                <?php endif; ?>
+                                <?php if ($canDelete): ?>
+                                    <form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
+                                          onsubmit="return confirm('¿Está seguro de eliminar a <?php echo $e($it['name']); ?>?')">
+                                        <input type="hidden" name="id" value="<?php echo (int) $it['id']; ?>">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">✕</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+            <div class="cards-empty" data-inst-shifts-empty hidden>Ningún instructor coincide con los filtros actuales.</div>
+        <?php endif; ?>
+    </section>
+
+    <!-- VISTA 2: CALENDARIO SEMANAL DE CLASES POR COACH -->
+    <section data-inst-panel="calendar" hidden aria-label="Calendario semanal de instructores">
+        <div class="inst-week-grid">
+            <?php foreach ($weekDays as $dk => $dm): ?>
+                <div class="inst-week-col">
+                    <div class="inst-week-head">
+                        <span class="inst-week-day"><?php echo $e($dm['label']); ?></span>
+                        <span class="inst-week-cnt"><?php echo count($calendarByDay[$dk]); ?></span>
+                    </div>
+                    <?php if (empty($calendarByDay[$dk])): ?>
+                        <span style="font-size:12px;color:var(--ink-3);">Sin clases grupales</span>
                     <?php else: ?>
-                        <span class="spec-tag is-empty">Sin especialidad</span>
+                        <?php foreach ($calendarByDay[$dk] as $sl): ?>
+                            <div class="inst-week-slot"
+                                 style="--inst-color: <?php echo $e($sl['color']); ?>;"
+                                 data-inst-cal-slot
+                                 data-spec="<?php echo $e($sl['spec']); ?>"
+                                 data-status="<?php echo $e($sl['status']); ?>"
+                                 data-search="<?php echo $e($sl['search']); ?>">
+                                <span class="inst-ws-time"><?php echo $e($sl['time']); ?></span>
+                                <span class="inst-ws-cls"><?php echo $e($sl['class']); ?></span>
+                                <span class="inst-ws-coach"><?php echo $e($sl['coach']); ?></span>
+                            </div>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
-
-                <div class="member-card-meta">
-                    <div>
-                        <span class="member-meta-lbl">Teléfono</span>
-                        <span class="member-meta-val member-phone"><?php echo htmlspecialchars($instructor['phone'] ?: '—'); ?></span>
-                    </div>
-                    <div>
-                        <span class="member-meta-lbl">En el equipo</span>
-                        <span class="member-meta-val" title="Desde <?php echo htmlspecialchars($fmtDate($instructor['hire_date'])); ?>"><?php echo $tenure($instructor['hire_date']); ?></span>
-                    </div>
-                </div>
-
-                <div class="member-card-foot">
-                    <span class="member-code">COACH #<?php echo str_pad((string) (int) $instructor['id'], 3, '0', STR_PAD_LEFT); ?></span>
-                    <div class="member-card-actions">
-                        <?php if (Auth::can('instructor', 'edit')): ?>
-<a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $instructor['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
-<?php endif; ?>
-                        <!-- Eliminar usa POST: el SERVIDOR rechaza borrados por GET -->
-                        <?php if (Auth::can('instructor', 'delete')): ?>
-<form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
-                              onsubmit="return confirm('¿Está seguro de eliminar este instructor?')">
-                            <input type="hidden" name="id" value="<?php echo (int) $instructor['id']; ?>">
-                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                        </form>
-<?php endif; ?>
-                    </div>
-                </div>
-            </article>
-        <?php endforeach; ?>
-        <div class="cards-empty" data-cards-empty hidden>Ningún instructor coincide con los filtros actuales.</div>
-    <?php endif; ?>
-</section>
-
-<!-- Vista 2: Tabla compacta -->
-<div class="table-card" data-view-panel="table" hidden><div class="table-scroll">
-<table class="table member-table" data-searchable-table>
-    <thead>
-        <tr>
-            <th>Instructor</th>
-            <th>Especialidad</th>
-            <th>Teléfono</th>
-            <th>Contratación</th>
-            <th>Estado</th>
-            <th><span class="sr-only">Acciones</span></th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php if (empty($instructors)): ?>
-            <tr>
-                <td colspan="6" class="text-center">Todavía no hay instructores registrados.</td>
-            </tr>
-        <?php else: ?>
-            <?php foreach ($instructors as $instructor): ?>
-                <tr data-status="<?php echo htmlspecialchars($instructor['status']); ?>">
-                    <td>
-                        <div class="member-cell">
-                            <span class="member-avatar" aria-hidden="true"><?php echo htmlspecialchars($initials($instructor['name'])); ?></span>
-                            <span class="member-id">
-                                <span class="member-name"><?php echo htmlspecialchars($instructor['name']); ?></span>
-                                <span class="member-email"><?php echo htmlspecialchars($instructor['email']); ?></span>
-                            </span>
-                        </div>
-                    </td>
-                    <td><?php echo trim((string) $instructor['specialization']) !== '' ? '<span class="spec-tag">' . htmlspecialchars($instructor['specialization']) . '</span>' : '—'; ?></td>
-                    <td class="member-phone"><?php echo htmlspecialchars($instructor['phone'] ?: '—'); ?></td>
-                    <td class="member-date"><time datetime="<?php echo htmlspecialchars($instructor['hire_date']); ?>"><?php echo $fmtDate($instructor['hire_date']); ?></time></td>
-                    <td>
-                        <span class="badge badge-<?php echo $statusClass[$instructor['status']] ?? 'inactive'; ?>">
-                            <?php echo htmlspecialchars($statusText[$instructor['status']] ?? $instructor['status']); ?>
-                        </span>
-                    </td>
-                    <td class="actions-cell">
-                        <?php if (Auth::can('instructor', 'edit')): ?>
-<a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $instructor['id']; ?>" class="btn btn-sm btn-secondary" aria-label="Editar a <?php echo htmlspecialchars($instructor['name']); ?>">Editar</a>
-<?php endif; ?>
-                        <?php if (Auth::can('instructor', 'delete')): ?>
-<form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
-                              onsubmit="return confirm('¿Está seguro de eliminar este instructor?')">
-                            <input type="hidden" name="id" value="<?php echo (int) $instructor['id']; ?>">
-                            <button type="submit" class="btn btn-sm btn-danger" aria-label="Eliminar a <?php echo htmlspecialchars($instructor['name']); ?>">Eliminar</button>
-                        </form>
-<?php endif; ?>
-                    </td>
-                </tr>
             <?php endforeach; ?>
-            <tr class="no-results" hidden>
-                <td colspan="6" class="text-center">Ningún instructor coincide con los filtros actuales.</td>
-            </tr>
-        <?php endif; ?>
-    </tbody>
-</table>
-</div></div>
+        </div>
+    </section>
+
+    <!-- VISTA 3: TABLA COMPACTA -->
+    <section class="plan-card" data-inst-panel="table" hidden>
+        <div class="table-scroll">
+            <table class="table member-table">
+                <thead>
+                    <tr>
+                        <th>Instructor</th>
+                        <th>Especialidad</th>
+                        <th>Teléfono</th>
+                        <th>Contratación</th>
+                        <th>Carga</th>
+                        <th>Estado</th>
+                        <?php if ($showActions): ?><th style="text-align:right;">Acciones</th><?php endif; ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($enriched as $it): ?>
+                        <?php $isActive = (($it['status'] ?? 'active') === 'active'); ?>
+                        <tr data-inst-row
+                            data-spec="<?php echo $e($it['_group']); ?>"
+                            data-status="<?php echo $isActive ? 'active' : 'inactive'; ?>"
+                            data-search="<?php echo $e($it['_search']); ?>">
+                            <td>
+                                <div class="member-cell">
+                                    <span class="inst-hex" style="width:36px;height:36px;font-size:12px;border-radius:10px;--inst-color:<?php echo $e($it['_color']); ?>;"><?php echo $e($it['_initials']); ?></span>
+                                    <span class="member-id">
+                                        <span class="member-name"><?php echo $e($it['name']); ?></span>
+                                        <span class="member-email"><?php echo $e($it['email']); ?></span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td><span class="inst-spec-chip" style="--inst-color:<?php echo $e($it['_color']); ?>;"><?php echo $e($it['_spec']); ?></span></td>
+                            <td class="member-phone"><?php echo $e($it['phone'] ?: '—'); ?></td>
+                            <td class="member-date"><?php echo $e($fmtDate($it['hire_date'])); ?></td>
+                            <td><strong><?php echo (int) $it['_hours']; ?>h</strong>/sem</td>
+                            <td>
+                                <span class="badge badge-<?php echo $isActive ? 'active' : 'inactive'; ?>">
+                                    <?php echo $isActive ? 'Activo' : 'Inactivo'; ?>
+                                </span>
+                            </td>
+                            <?php if ($showActions): ?>
+                                <td class="actions-cell">
+                                    <?php if ($canEdit): ?>
+                                        <a href="/index.php?controller=instructor&action=edit&id=<?php echo (int) $it['id']; ?>" class="btn btn-sm btn-secondary">Editar</a>
+                                    <?php endif; ?>
+                                    <?php if ($canDelete): ?>
+                                        <form method="POST" action="/index.php?controller=instructor&action=delete" class="inline-form"
+                                              onsubmit="return confirm('¿Está seguro de eliminar este instructor?')">
+                                            <input type="hidden" name="id" value="<?php echo (int) $it['id']; ?>">
+                                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                        </form>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    <tr class="no-results" data-inst-table-empty hidden>
+                        <td colspan="<?php echo $showActions ? 7 : 6; ?>" class="text-center">Ningún instructor coincide con los filtros actuales.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
 
 <?php require_once __DIR__ . '/../layouts/footer.php'; ?>

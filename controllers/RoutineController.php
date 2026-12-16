@@ -18,4 +18,12 @@ class RoutineController extends CrudController {
     public function __construct() {
         $this->model = new Routine();
     }
+
+    public function index() {
+        $rows = $this->model->getAll();
+        $days = Routine::$days;
+        $title = $this->title;
+        $route = $this->route;
+        require __DIR__ . '/../views/routines/index.php';
+    }
 }

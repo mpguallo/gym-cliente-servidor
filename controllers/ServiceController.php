@@ -18,4 +18,11 @@ class ServiceController extends CrudController {
     public function __construct() {
         $this->model = new Service();
     }
+
+    public function index() {
+        $rows = $this->model->getAll();
+        $title = $this->title;
+        $route = $this->route;
+        require __DIR__ . '/../views/services/index.php';
+    }
 }

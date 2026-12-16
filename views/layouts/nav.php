@@ -18,9 +18,15 @@ if (Auth::role() === 'admin') {
 <?php foreach ($menu as $group => $items): ?>
     <p class="nav-group"><?php echo $group; ?></p>
 <?php foreach ($items as [$key, $label, $icon]): ?>
-    <a href="/index.php?controller=<?php echo $key; ?>&action=index" class="nav-link<?php echo $current === $key ? ' active' : ''; ?>"<?php echo $current === $key ? ' aria-current="page"' : ''; ?>>
-        <svg aria-hidden="true"><use href="/assets/img/icons.svg#<?php echo $icon; ?>"/></svg>
-        <?php echo $label; ?>
+    <a href="/index.php?controller=<?php echo $key; ?>&action=index"
+       class="nav-link<?php echo $current === $key ? ' active' : ''; ?>"
+       data-controller="<?php echo $key; ?>"
+       title="<?php echo $label; ?>"
+       <?php echo $current === $key ? 'aria-current="page"' : ''; ?>>
+        <span class="nav-ico" aria-hidden="true">
+            <svg><use href="/assets/img/icons.svg?v=13#<?php echo $icon; ?>"/></svg>
+        </span>
+        <span class="nav-label"><?php echo $label; ?></span>
     </a>
 <?php endforeach; ?>
 <?php endforeach; ?>

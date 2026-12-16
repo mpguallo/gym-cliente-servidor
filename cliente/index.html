@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FitLife · Nodo 1 (Cliente)</title>
     <link rel="icon" type="image/svg+xml" href="/assets/img/logo.svg">
-    <link rel="stylesheet" href="/assets/css/style.css?v=11">
+    <link rel="stylesheet" href="/assets/css/style.css?v=26">
 </head>
 <body class="is-guest">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -23,28 +23,33 @@
 
     <div class="shell">
         <aside class="sidebar">
-            <a class="brand" href="#" data-controller="dashboard">
-                <img src="/assets/img/logo.svg" alt="" width="36" height="36">
-                <span><span class="brand-name">FitLife</span><span class="brand-sub">Gestión de Gimnasio</span></span>
-            </a>
+            <div class="sidebar-top">
+                <a class="brand" href="#" data-controller="dashboard" title="FitLife">
+                    <img src="/assets/img/logo.svg" alt="" width="36" height="36">
+                    <span class="brand-text"><span class="brand-name">FitLife</span><span class="brand-sub">Entrena · Cuida · Logra más</span></span>
+                </a>
+                <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-label="Contraer o expandir menú" title="Contraer menú">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+            </div>
             <nav class="nav" id="nav" aria-label="Secciones">
                 <p class="nav-group">Resumen</p>
-                <a href="#" class="nav-link" data-controller="dashboard"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-today"/></svg>Dashboard</a>
+                <a href="#" class="nav-link" data-controller="dashboard" title="Dashboard"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-today"/></svg></span><span class="nav-label">Dashboard</span></a>
                 <p class="nav-group">Personas</p>
-                <a href="#" class="nav-link" data-controller="member"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-members"/></svg>Miembros</a>
-                <a href="#" class="nav-link" data-controller="instructor"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-instructors"/></svg>Instructores</a>
+                <a href="#" class="nav-link" data-controller="member" title="Miembros"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-members"/></svg></span><span class="nav-label">Miembros</span></a>
+                <a href="#" class="nav-link" data-controller="instructor" title="Instructores"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-instructors"/></svg></span><span class="nav-label">Instructores</span></a>
                 <p class="nav-group">Actividad</p>
-                <a href="#" class="nav-link" data-controller="class"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-classes"/></svg>Clases</a>
-                <a href="#" class="nav-link" data-controller="routine"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-routines"/></svg>Rutinas</a>
-                <a href="#" class="nav-link" data-controller="diet"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-diet"/></svg>Dieta</a>
-                <a href="#" class="nav-link" data-controller="access"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-access"/></svg>Accesos</a>
+                <a href="#" class="nav-link" data-controller="class" title="Clases"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-classes"/></svg></span><span class="nav-label">Clases</span></a>
+                <a href="#" class="nav-link" data-controller="routine" title="Rutinas"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-routines"/></svg></span><span class="nav-label">Rutinas</span></a>
+                <a href="#" class="nav-link" data-controller="diet" title="Dieta"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-diet"/></svg></span><span class="nav-label">Dieta</span></a>
+                <a href="#" class="nav-link" data-controller="access" title="Accesos"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-access"/></svg></span><span class="nav-label">Accesos</span></a>
                 <p class="nav-group">Negocio</p>
-                <a href="#" class="nav-link" data-controller="payment"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-payments"/></svg>Pagos</a>
-                <a href="#" class="nav-link" data-controller="service"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-services"/></svg>Servicios</a>
-                <a href="#" class="nav-link" data-controller="product"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-products"/></svg>Productos</a>
-                <a href="#" class="nav-link" data-controller="locker"><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-lockers"/></svg>Casilleros</a>
+                <a href="#" class="nav-link" data-controller="payment" title="Pagos"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-payments"/></svg></span><span class="nav-label">Pagos</span></a>
+                <a href="#" class="nav-link" data-controller="service" title="Servicios"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-services"/></svg></span><span class="nav-label">Servicios</span></a>
+                <a href="#" class="nav-link" data-controller="product" title="Productos"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-products"/></svg></span><span class="nav-label">Productos</span></a>
+                <a href="#" class="nav-link" data-controller="locker" title="Casilleros"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-lockers"/></svg></span><span class="nav-label">Casilleros</span></a>
                 <p class="nav-group" data-admin-only hidden>Administración</p>
-                <a href="#" class="nav-link" data-controller="user" data-admin-only hidden><svg aria-hidden="true"><use href="/assets/img/icons.svg#i-shield"/></svg>Usuarios</a>
+                <a href="#" class="nav-link" data-controller="user" data-admin-only hidden title="Usuarios"><span class="nav-ico" aria-hidden="true"><svg><use href="/assets/img/icons.svg?v=13#i-shield"/></svg></span><span class="nav-label">Usuarios</span></a>
             </nav>
             <div class="sidebar-footer">
                 <div class="theme-switcher" aria-label="Color de acento">
@@ -61,7 +66,10 @@
                         <span class="reception-role"><span class="status-dot" aria-hidden="true"></span><span id="user-role">Invitado</span></span>
                     </span>
                 </div>
-                <button type="button" class="logout-btn" id="logout-btn">Cerrar sesión</button>
+                <button type="button" class="logout-btn" id="logout-btn" title="Cerrar sesión">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span class="logout-label">Cerrar sesión</span>
+                </button>
             </div>
         </aside>
 
@@ -106,6 +114,6 @@
     </nav>
 
     <script src="/config.js"></script>
-    <script src="/assets/js/client.js?v=11"></script>
+    <script src="/assets/js/client.js?v=26"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@
  */
 
 require_once __DIR__ . '/../models/Instructor.php';
+require_once __DIR__ . '/../models/Class.php';
 
 class InstructorController {
     private $instructorModel;
@@ -19,8 +20,9 @@ class InstructorController {
      * Maneja la petición GET del CLIENTE para listar instructores
      */
     public function index() {
-        // SERVIDOR: Obtiene datos de la base de datos
+        // SERVIDOR: Obtiene instructores y sus clases reales para la matriz de turnos
         $instructors = $this->instructorModel->getAll();
+        $classes = (new ClassModel())->getAll();
         
         // SERVIDOR: Genera respuesta HTML para el CLIENTE
         require_once __DIR__ . '/../views/instructors/index.php';
